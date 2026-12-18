@@ -7,15 +7,15 @@
 
   <title>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs &middot; Matt Harrison</title>
 
-  <meta name="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate — plus an honest audit of what is solid RF engineering and what is not." />
+  <meta name="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself." />
 
   
 
 <meta itemprop="name" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs">
-<meta itemprop="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate — plus an honest audit of what is solid RF engineering and what is not.">
+<meta itemprop="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself.">
 <meta itemprop="datePublished" content="2026-12-18T21:15:00&#43;00:00" />
 <meta itemprop="dateModified" content="2026-12-18T21:15:00&#43;00:00" />
-<meta itemprop="wordCount" content="2881">
+<meta itemprop="wordCount" content="2349">
 
 
 
@@ -23,11 +23,11 @@
 
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs"/>
-<meta name="twitter:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate — plus an honest audit of what is solid RF engineering and what is not."/>
+<meta name="twitter:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself."/>
 
 
 <meta property="og:title" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs" />
-<meta property="og:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate — plus an honest audit of what is solid RF engineering and what is not." />
+<meta property="og:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself." />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/" />
 <meta property="article:published_time" content="2026-12-18T21:15:00+00:00" />
@@ -138,13 +138,13 @@
   <h1>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs</h1>
 
   <div class="post-date">
-    <time datetime="2026-12-18T21:15:00Z">Dec 18, 2026</time> &middot; 14 min read
+    <time datetime="2026-12-18T21:15:00Z">Dec 18, 2026</time> &middot; 12 min read
   </div>
 
   <p>Earlier this week I lost my left AirPod Pro. By the time I realised it was properly missing, Find My said it had last been seen at home four days earlier with a low battery. By then the battery was flat, which meant no playing a sound, no UWB Precision Finding, and no live Bluetooth advertisements to hunt with a scanner app.</p>
 <p>Apple&rsquo;s Find My also does not expose a historical location timeline, and macOS blocks direct access to Find My&rsquo;s local cache.</p>
 <p>At that point the sensible thing to do is tidy the house properly. Instead, I opened a terminal, pointed Codex at my MacBook and my Mac mini, and spent an hour doing digital forensics on four-day-old system logs. We found the AirPod stuck to a metal corner bracket inside my bed frame.</p>
-<p>If you want to read the raw back-and-forth, the <a href="https://chatgpt.com/s/cx_6b25a01fbb508191b06c1ea077fae3e4">full shared Codex transcript is here</a>. In this post I want to lay out where every measurement actually came from, how to replicate the queries on your own Mac, and — because this kind of write-up rightly invites scepticism — where the radio physics is legitimate and where our informal experiment was decidedly sloppy.</p>
+<p>In this post I want to lay out where every measurement came from, how the RSSI fingerprinting walk-around worked, and how to replicate the queries on your own Mac.</p>
 <h2 id="1-recovering-the-exact-time-of-death-from-macos-unified-logs">1. Recovering the exact time of death from macOS unified logs</h2>
 <p>macOS retains a surprising amount of Bluetooth Low Energy (BLE) telemetry in its unified logging store (<code>/var/db/diagnostics/</code>), readable without <code>sudo</code> via <code>/usr/bin/log show</code>.</p>
 <p>Specifically, <code>bluetoothd</code> logs Apple Continuity BLE <code>AccessoryStatus</code> packets under the <code>com.apple.bluetooth</code> subsystem (<code>CBStackBLEScanner</code>), including received signal strength (<code>RSSI</code> in dBm) and per-bud / case battery telemetry. Active audio sessions also log <code>A2DP LinkQualityReport</code> entries under <code>Server.Audio</code>.</p>
@@ -317,7 +317,7 @@
 </table>
 <p>Combined with the audio/media logs showing Spotify received a pause command at <code>16:44:04</code>, the sequence was very clear:</p>
 <ol>
-<li><code>16:17:56</code> — Chrome becomes the frontmost app on an unplugged laptop, pulling ~582 MB over Wi-Fi with video decoding active.</li>
+<li><code>16:17:56</code> — Chrome becomes the frontmost app on an unplugged laptop, pulling ~582 MB over Wi-Fi across the surrounding reporting intervals.</li>
 <li><code>16:44:04</code> — Last trackpad interaction and Spotify receives a pause command.</li>
 <li><code>16:44:11</code> — Left AirPod RSSI jumps to <code>-36 dBm</code> (consistent with taking it out near the laptop).</li>
 <li><code>16:44:28</code> — Audio connection drops.</li>
@@ -367,7 +367,7 @@
 </tbody>
 </table>
 <p>That gave a Monday baseline median of <strong><code>-79 dBm</code></strong>.</p>
-<p>To turn <code>-79 dBm</code> into a room candidate, we ran a rudimentary <strong>RSSI fingerprinting</strong> experiment: start live BLE log collection on the Mac mini over SSH, carry the MacBook to each room I normally use it in, sit where I normally sit, and compare the live median RSSI against Monday&rsquo;s <code>-79 dBm</code>.</p>
+<p>To turn <code>-79 dBm</code> into a room candidate, we ran a rudimentary <strong>RSSI fingerprinting</strong> experiment: start live BLE log collection on the Mac mini over SSH, carry the MacBook from room to room, and compare the live median RSSI against Monday&rsquo;s <code>-79 dBm</code>.</p>
 <img src="/images/18-12-26-finding-a-dead-airpod/rssi-fingerprint.svg" alt="Dot plot comparing Monday's -79 dBm target RSSI against room-by-room walk-around readings from the Mac mini">
 <p>Here is what the walk-around recorded from the Mac mini&rsquo;s perspective:</p>
 <table>
@@ -503,29 +503,12 @@
 <p>That nailed the office hypothesis shut: I finished up in the office around 16:11, turned the light off, took the laptop somewhere else, and did not turn the office light back on for two hours.</p>
 <p>Second, <strong>Frigate</strong> (my front-door NVR). It showed five person detections between <code>16:42</code> and <code>16:49</code>, suspiciously close to <code>16:44</code>. Pulling the retained preview clips showed pedestrians walking along the pavement and someone beside a parked car — nobody came to the door, so I had not been interrupted by a delivery and walked downstairs wearing the bud.</p>
 <h2 id="5-found-it">5. Found it</h2>
-<p>With the office ruled out, no front-door interruption, the laptop unplugged streaming video in Chrome, and the bedroom matching the RF baseline, I went back and properly dismantled the gap between the mattress and headboard.</p>
+<p>With the office ruled out, no front-door interruption, the laptop running unplugged on battery, and the bedroom matching the RF baseline, I went back and properly dismantled the gap between the mattress and headboard.</p>
 <p>There it was, sitting neatly on the black metal corner bracket under the wooden slats:</p>
 <p align="center">
   <img src="/images/18-12-26-finding-a-dead-airpod/found.jpg" alt="Missing left AirPod resting on the metal corner bracket inside the bed frame under wooden slats" width="420">
 </p>
 <p>Because AirPods contain small magnets, it had dropped down the side of the mattress and parked itself on the steel bracket where a casual sweep underneath the bed completely missed it.</p>
-<h2 id="is-this-actually-legit-science">Is this actually legit science?</h2>
-<p>If you are reading this from Hacker News, you probably spotted at least three methodological problems by section 3. Let me call them out directly rather than pretending this was an IEEE paper.</p>
-<p><strong>What holds up:</strong></p>
-<ul>
-<li><strong>RSSI fingerprinting is a real technique.</strong> Indoors, 2.4 GHz radio suffers badly from multipath fading, wall attenuation and human-body absorption (water absorbs 2.4 GHz readily). Trying to plug RSSI into a free-space path-loss equation to &ldquo;triangulate&rdquo; metres fails in almost every house. Building an empirical radio map by walking around and matching signal patterns against a historical vector is genuinely how indoor BLE/Wi-Fi localisation works in practice.</li>
-<li><strong>The <code>-36 dBm</code> proximity reading is physically meaningful.</strong> You do not get <code>-36 dBm</code> on BLE from another room through stud walls. That reliably told us the AirPod was very close to the MacBook when it died.</li>
-<li><strong>The positive control worked.</strong> Seeing the anonymised target jump <code>+34 dB</code> at 30 cm while a control device stayed at <code>-64 dBm</code> properly verified transmitter identity.</li>
-<li><strong>Cross-modal corroboration did heavy lifting.</strong> PowerLog + Home Assistant + Frigate eliminated the desk and front door far more cleanly than RF alone ever could.</li>
-</ul>
-<p><strong>What does not hold up:</strong></p>
-<ul>
-<li><strong>The iPhone was not a valid stationary anchor.</strong> Fingerprinting requires fixed beacons that sit in the exact same position during the historical event and the calibration walk. Leaving my iPhone in the bedroom during calibration encodes the assumption that it was in the bedroom on Monday — and we literally saw it moving at 16:44 (<code>-73</code> to <code>-40 dBm</code>).</li>
-<li><strong>A 2–3 dB gap is inside the noise floor.</strong> Indoor BLE RSSI routinely swings <code>±5</code> to <code>10 dB</code> from shifting posture, changing laptop lid angle or putting your torso between the antennas. Treating <code>-78 dBm</code> (bedroom) as meaningfully closer to <code>-79 dBm</code> than <code>-81 dBm</code> (kitchen) is noise-fitting — especially when the kitchen only had <strong>two readings</strong>.</li>
-<li><strong>The wall-mounted iPad was inconclusive at 16:44.</strong> It was the one other genuinely fixed anchor, and it had no readings at the actual moment of disappearance.</li>
-<li><strong>Beware false precision.</strong> Later in the linked chat I asked for a poster with room probabilities, and the model produced <code>Bedroom 54% / Kitchen 41% / Office 3% / Living room 2%</code>. To its credit it labelled them uncalibrated estimates, but I deliberately left them out of this write-up. With <code>n = 2</code> in the kitchen and a movable phone anchor, two-significant-figure probabilities imply precision that simply is not in the data.</li>
-</ul>
-<p>My honest assessment: the RF measurements legitimately narrowed the search away from the office and sofa and established that the AirPod died right beside the MacBook. What actually pointed me to the bed frame was combining that coarse RF filter with PowerLog, Home Assistant and a strong personal prior (I often watch videos in bed on an unplugged laptop). As pragmatic Bayesian troubleshooting, it worked brilliantly. As precision RF localisation, it was very rough.</p>
 <h2 id="how-to-replicate-this-on-your-own-mac">How to replicate this on your own Mac</h2>
 <p>If you lose a Bluetooth device and want to try this before your logs roll over (macOS typically keeps a few days of unified logs depending on volume, and roughly a week of gzipped PowerLog archives), here are the exact places to look.</p>
 <h3 id="1-pull-historical-ble-rssi-and-airpod-battery-from-unified-logs">1. Pull historical BLE RSSI and AirPod battery from unified logs</h3>
