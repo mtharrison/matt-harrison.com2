@@ -1,5 +1,5 @@
 ---
-title: "Finding a dead AirPod with four-day-old macOS Bluetooth logs and RSSI fingerprinting"
+title: "Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs"
 date: 2026-12-18T21:15:00+00:00
 draft: false
 description: "How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate — plus an honest audit of what is solid RF engineering and what is not."
