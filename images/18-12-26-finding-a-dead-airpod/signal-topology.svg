@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="'Kalam','Caveat','Patrick Hand','Comic Sans MS',cursive">
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap');</style>
+    <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="11"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.6"/>
+    </filter>
+    <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="ah1-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="420" fill="#fdfaf2"/>
+  <text x="380" y="36" font-size="22" font-weight="700" fill="#222" text-anchor="middle">what was actually measuring what</text>
+  <text x="380" y="57" font-size="13" fill="#555" text-anchor="middle">arrows point from BLE transmitter to logging receiver</text>
+
+  <g filter="url(#r1)">
+    <!-- Left AirPod -->
+    <rect x="30" y="160" width="155" height="82" rx="10" fill="#ffe6f0" stroke="#222" stroke-width="2"/>
+    <!-- MacBook (center) -->
+    <rect x="295" y="152" width="170" height="98" rx="10" fill="#d6ecff" stroke="#222" stroke-width="2.2"/>
+    <!-- Mac mini (right) -->
+    <rect x="575" y="160" width="155" height="82" rx="10" fill="#e6f7e0" stroke="#222" stroke-width="2"/>
+    <!-- iPhone (bottom left) -->
+    <rect x="110" y="315" width="210" height="74" rx="10" fill="#fff5d6" stroke="#222" stroke-width="2" stroke-dasharray="6,4"/>
+    <!-- iPad (bottom right) -->
+    <rect x="440" y="315" width="210" height="74" rx="10" fill="#fff0e0" stroke="#222" stroke-width="2" stroke-dasharray="6,4"/>
+
+    <!-- Arrows -->
+    <!-- AirPod -> MacBook -->
+    <path d="M 185 201 L 291 201" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#ah1)"/>
+    <!-- MacBook -> Mac mini -->
+    <path d="M 465 201 L 571 201" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#ah1)"/>
+    <!-- iPhone -> MacBook -->
+    <path d="M 245 315 Q 290 280 340 253" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#ah1-dashed)"/>
+    <!-- iPad -> MacBook -->
+    <path d="M 515 315 Q 470 280 420 253" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#ah1-dashed)"/>
+  </g>
+
+  <!-- Node labels -->
+  <text x="107" y="191" font-size="17" font-weight="700" fill="#222" text-anchor="middle">Left AirPod</text>
+  <text x="107" y="211" font-size="13" fill="#444" text-anchor="middle">1% battery</text>
+  <text x="107" y="229" font-size="12" fill="#666" text-anchor="middle">signal lost 16:45:07</text>
+
+  <text x="380" y="185" font-size="18" font-weight="700" fill="#222" text-anchor="middle">MacBook</text>
+  <text x="380" y="206" font-size="13" fill="#333" text-anchor="middle">(moved around house)</text>
+  <text x="380" y="226" font-size="12" fill="#555" text-anchor="middle">bluetoothd + PowerLog</text>
+
+  <text x="652" y="191" font-size="17" font-weight="700" fill="#222" text-anchor="middle">Mac mini</text>
+  <text x="652" y="211" font-size="13" fill="#333" text-anchor="middle">fixed in router cabinet</text>
+  <text x="652" y="229" font-size="12" fill="#2b6e2b" text-anchor="middle">best stationary anchor</text>
+
+  <text x="215" y="343" font-size="16" font-weight="700" fill="#222" text-anchor="middle">iPhone (movable)</text>
+  <text x="215" y="362" font-size="12" fill="#555" text-anchor="middle">jumped -73 to -40 dBm at 16:44</text>
+  <text x="215" y="378" font-size="11" fill="#8a5a00" text-anchor="middle">caveat: not a fixed beacon</text>
+
+  <text x="545" y="343" font-size="16" font-weight="700" fill="#222" text-anchor="middle">iPad (fixed, living room)</text>
+  <text x="545" y="362" font-size="12" fill="#555" text-anchor="middle">median -76.5 dBm (16:15-16:34)</text>
+  <text x="545" y="378" font-size="11" fill="#8a5a00" text-anchor="middle">caveat: no readings at 16:44</text>
+
+  <!-- Edge labels -->
+  <text x="238" y="180" font-size="14" font-weight="700" fill="#9b1c48" text-anchor="middle">-36 dBm</text>
+  <text x="238" y="224" font-size="12" fill="#444" text-anchor="middle">very close (~&lt;1 m)</text>
+
+  <text x="518" y="180" font-size="14" font-weight="700" fill="#1b6e2d" text-anchor="middle">-79 dBm</text>
+  <text x="518" y="224" font-size="12" fill="#444" text-anchor="middle">Monday baseline</text>
+
+  <text x="242" y="278" font-size="13" font-weight="700" fill="#555" text-anchor="middle">-59 dBm</text>
+  <text x="516" y="278" font-size="13" font-weight="700" fill="#555" text-anchor="middle">-76.5 dBm</text>
+</svg>

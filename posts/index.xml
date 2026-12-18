@@ -6,10 +6,19 @@
     <description>Recent content in Posts on Matt Harrison</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 09 May 2026 13:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 21:15:00 +0000</lastBuildDate>
     
 	<atom:link href="https://matt-harrison.com/posts/index.xml" rel="self" type="application/rss+xml" />
     
+    
+    <item>
+      <title>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs</title>
+      <link>https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/</link>
+      <pubDate>Fri, 18 Dec 2026 21:15:00 +0000</pubDate>
+      
+      <guid>https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/</guid>
+      <description>My left AirPod had been dead for four days, so Find My was useless. I dug through macOS Bluetooth logs, PowerLog SQLite archives, Home Assistant and a room-by-room RSSI walk-around with a Mac mini to track it down — and found it stuck to the bed frame.</description>
+    </item>
     
     <item>
       <title>LangGraph from scratch, part 2: streaming, subgraphs and dynamic fan-out</title>
