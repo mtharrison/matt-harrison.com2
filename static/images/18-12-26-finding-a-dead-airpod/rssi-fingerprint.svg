@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="'Kalam','Caveat','Patrick Hand','Comic Sans MS',cursive">
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap');</style>
+    <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="19"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.4"/>
+    </filter>
+  </defs>
+
+  <rect width="760" height="420" fill="#fdfaf2"/>
+  <text x="380" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="middle">Mac mini → MacBook RSSI: Monday target vs room walk-around</text>
+  <text x="380" y="55" font-size="13" fill="#555" text-anchor="middle">closer to 0 dBm = stronger signal  |  shaded band = ±4 dB around Monday median (-79 dBm)</text>
+
+  <!-- Plot area: x=220 (-90 dBm) to x=710 (-35 dBm), width=490 -> 8.909 px per dB -->
+  <!-- x(dBm) = 220 + (dBm + 90) * 8.909 -->
+  <!-- -90: 220, -80: 309, -79: 318, -75: 354, -70: 398, -60: 487, -50: 576, -40: 665, -35: 710 -->
+
+  <!-- Noise band around -79 dBm (-83 to -75): x=282 to x=354 -->
+  <rect x="282" y="76" width="72" height="288" fill="#e6f7e0" opacity="0.75"/>
+
+  <g filter="url(#r2)">
+    <!-- Axes / gridlines -->
+    <line x1="220" y1="364" x2="710" y2="364" stroke="#222" stroke-width="1.8"/>
+    <line x1="220" y1="76" x2="220" y2="364" stroke="#ccc" stroke-width="1"/>
+    <line x1="309" y1="76" x2="309" y2="364" stroke="#ccc" stroke-width="1"/>
+    <line x1="398" y1="76" x2="398" y2="364" stroke="#ccc" stroke-width="1"/>
+    <line x1="487" y1="76" x2="487" y2="364" stroke="#ccc" stroke-width="1"/>
+    <line x1="576" y1="76" x2="576" y2="364" stroke="#ccc" stroke-width="1"/>
+    <line x1="665" y1="76" x2="665" y2="364" stroke="#ccc" stroke-width="1"/>
+
+    <!-- Monday target line at -79 dBm (x=318) -->
+    <line x1="318" y1="72" x2="318" y2="364" stroke="#1b6e2d" stroke-width="2.2" stroke-dasharray="6,4"/>
+
+    <!-- Row 1: Bedroom visit 1 (-78, range -79 to -78): x=318..327 -->
+    <line x1="318" y1="106" x2="327" y2="106" stroke="#1b6e2d" stroke-width="4"/>
+    <circle cx="327" cy="106" r="7" fill="#2e8b57" stroke="#222" stroke-width="1.8"/>
+
+    <!-- Row 2: Kitchen (-81, n=2): x=300 -->
+    <circle cx="300" cy="146" r="7" fill="#fff5d6" stroke="#222" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+    <!-- Row 3: Bedroom retest (-76, range -81 to -74): x=300..363, median 345 -->
+    <line x1="300" y1="186" x2="363" y2="186" stroke="#2e8b57" stroke-width="3.5"/>
+    <circle cx="345" cy="186" r="7" fill="#2e8b57" stroke="#222" stroke-width="1.8"/>
+
+    <!-- Row 4: Sofa door closed (-71): x=389 -->
+    <circle cx="389" cy="226" r="7" fill="#f4a261" stroke="#222" stroke-width="1.8"/>
+
+    <!-- Row 5: Sofa door open (-70, range -76 to -67): x=345..425, median 398 -->
+    <line x1="345" y1="266" x2="425" y2="266" stroke="#f4a261" stroke-width="3.5"/>
+    <circle cx="398" cy="266" r="7" fill="#f4a261" stroke="#222" stroke-width="1.8"/>
+
+    <!-- Row 6: Office desk (-68, range -71 to -65): x=389..443, median 416 -->
+    <line x1="389" y1="306" x2="443" y2="306" stroke="#e76f51" stroke-width="3.5"/>
+    <circle cx="416" cy="306" r="7" fill="#e76f51" stroke="#222" stroke-width="1.8"/>
+
+    <!-- Row 7: Router cabinet positive control (-42.5, peak -38): x=643..683 -->
+    <line x1="643" y1="346" x2="683" y2="346" stroke="#2a6fdb" stroke-width="3.5"/>
+    <circle cx="643" cy="346" r="7" fill="#2a6fdb" stroke="#222" stroke-width="1.8"/>
+  </g>
+
+  <!-- Target label -->
+  <text x="318" y="68" font-size="12" font-weight="700" fill="#1b6e2d" text-anchor="middle">Monday (-79)</text>
+
+  <!-- Y labels -->
+  <text x="208" y="111" font-size="14" font-weight="700" fill="#222" text-anchor="end">Bedroom (visit 1)</text>
+  <text x="208" y="151" font-size="14" fill="#222" text-anchor="end">Kitchen (n = 2)</text>
+  <text x="208" y="191" font-size="14" font-weight="700" fill="#222" text-anchor="end">Bedroom (retest)</text>
+  <text x="208" y="231" font-size="14" fill="#222" text-anchor="end">Sofa (door closed)</text>
+  <text x="208" y="271" font-size="14" fill="#222" text-anchor="end">Sofa (door open)</text>
+  <text x="208" y="311" font-size="14" fill="#222" text-anchor="end">Office desk</text>
+  <text x="208" y="351" font-size="14" font-weight="700" fill="#2a6fdb" text-anchor="end">Router cabinet (30 cm)</text>
+
+  <!-- Value annotations -->
+  <text x="342" y="111" font-size="12" fill="#1b6e2d">-78 dBm</text>
+  <text x="316" y="151" font-size="12" fill="#8a5a00">-81 dBm (only 2 samples!)</text>
+  <text x="372" y="191" font-size="12" fill="#1b6e2d">-76 dBm (-81 to -74)</text>
+  <text x="404" y="231" font-size="12" fill="#9c4a12">-71 dBm</text>
+  <text x="434" y="271" font-size="12" fill="#9c4a12">-70 dBm (-76 to -67)</text>
+  <text x="452" y="311" font-size="12" fill="#a8321b">-68 dBm (-71 to -65)</text>
+  <text x="643" y="331" font-size="12" font-weight="700" fill="#2a6fdb" text-anchor="middle">-42.5 dBm (positive control)</text>
+
+  <!-- X axis ticks -->
+  <text x="220" y="384" font-size="12" fill="#555" text-anchor="middle">-90</text>
+  <text x="309" y="384" font-size="12" fill="#555" text-anchor="middle">-80</text>
+  <text x="398" y="384" font-size="12" fill="#555" text-anchor="middle">-70</text>
+  <text x="487" y="384" font-size="12" fill="#555" text-anchor="middle">-60</text>
+  <text x="576" y="384" font-size="12" fill="#555" text-anchor="middle">-50</text>
+  <text x="665" y="384" font-size="12" fill="#555" text-anchor="middle">-40 dBm</text>
+  <text x="465" y="406" font-size="12" fill="#666" text-anchor="middle">Bluetooth RSSI received by Mac mini (dBm)</text>
+</svg>
