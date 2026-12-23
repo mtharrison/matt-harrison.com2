@@ -1,309 +1,130 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-us" lang="en-us">
-<head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Hugo 0.74.1" />
-
-  <title>Automating this Hugo Blog with GitHub Actions &middot; Matt Harrison</title>
-
-  <meta name="description" content="" />
-
-  
-
-<meta itemprop="name" content="Automating this Hugo Blog with GitHub Actions">
-<meta itemprop="description" content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that&rsquo;s a lot of great stuff for free.
-GitHub pages hosts a static site straight off your repo, either via a specific docs folder on master branch or a dedicated gh-pages branch. To build the static directory Hugo just has a simple hugo command to run. Up till now I would run that hugo command after making and changes and then commit and push the changes to my blog repo, simple right?">
-<meta itemprop="datePublished" content="2020-07-14T00:00:00&#43;01:00" />
-<meta itemprop="dateModified" content="2020-07-14T00:00:00&#43;01:00" />
-<meta itemprop="wordCount" content="942">
-
-
-
-<meta itemprop="keywords" content="" />
-
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="Automating this Hugo Blog with GitHub Actions"/>
-<meta name="twitter:description" content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that&rsquo;s a lot of great stuff for free.
-GitHub pages hosts a static site straight off your repo, either via a specific docs folder on master branch or a dedicated gh-pages branch. To build the static directory Hugo just has a simple hugo command to run. Up till now I would run that hugo command after making and changes and then commit and push the changes to my blog repo, simple right?"/>
-
-
-<meta property="og:title" content="Automating this Hugo Blog with GitHub Actions" />
-<meta property="og:description" content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that&rsquo;s a lot of great stuff for free.
-GitHub pages hosts a static site straight off your repo, either via a specific docs folder on master branch or a dedicated gh-pages branch. To build the static directory Hugo just has a simple hugo command to run. Up till now I would run that hugo command after making and changes and then commit and push the changes to my blog repo, simple right?" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://matt-harrison.com/posts/github-actions-hugo/" />
-<meta property="article:published_time" content="2020-07-14T00:00:00+01:00" />
-<meta property="article:modified_time" content="2020-07-14T00:00:00+01:00" />
-
-
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/print.css"
-        media="print">
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/poole.css">
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/hyde.css">
-
-  
-<style type="text/css">
-  .sidebar {
-    background-color: #141b19;
-  }
-
-  .read-more-link a {
-    border-color: #141b19;
-  }
-
-  .pagination li a {
-    color: #141b19;
-    border: 1px solid #141b19;
-  }
-
-  .pagination li.active a {
-    background-color: #141b19;
-  }
-
-  .pagination li a:hover {
-    background-color: #141b19;
-    opacity: 0.75;
-  }
-
-  footer a,
-  .content a,
-  .related-posts li a:hover {
-    color: #141b19;
-  }
-</style>
-
-
-
-  <link type="text/css" rel="stylesheet" href="/css/blog.css">
-
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700&display=swap">
-
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css"
-        integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk="
-        crossorigin="anonymous" />
-
-  <link rel="apple-touch-icon-precomposed"
-        sizes="144x144"
-        href="/apple-touch-icon-144-precomposed.png">
-
-  <link rel="shortcut icon" href="/favicon.png">
-
-  
-  </head>
-<body>
-  <aside class="sidebar">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2897591057477195"
-     crossorigin="anonymous"></script>
-    <div class="container">
-      <div class="sidebar-about">
-        
-          
-          <div class="author-image">
-            <a href="/"><img src="/images/profile.jpg" class="img-circle img-headshot center" alt="Profile Picture"></a>
-          </div>
-          
-        
-
-        <h1><a href="/">Matt Harrison</a></h1>
-
-        
-        <p class="lead">Software and Machine Learning Engineer based in the UK</p>
-        
-      </div>
-
-      <nav>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="https://github.com/mtharrison">GitHub</a>
-          </li><li>
-            <a href="https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit">Resume</a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </aside>
-
-
-  <main class="content container">
-  <div class="post">
-  <h1>Automating this Hugo Blog with GitHub Actions</h1>
-
-  <div class="post-date">
-    <time datetime="2020-07-14T00:00:00&#43;0100">Jul 14, 2020</time> &middot; 5 min read
-  </div>
-
-  <p>This Blog is built with the wonderful <a href="https://gohugo.io/">Hugo</a> static site generator. It is hosted on <a href="https://pages.github.com/">GitHub pages</a> too and uses the <a href="https://themes.gohugo.io//theme/soho/about/">Soho theme</a> - that&rsquo;s a lot of great stuff for free.</p>
-<p>GitHub pages hosts a static site straight off your repo, either via a specific <code>docs</code> folder on <code>master</code> branch or a dedicated <code>gh-pages</code> branch. To build the static directory Hugo just has a simple <code>hugo</code> command to run. Up till now I would run that <code>hugo</code> command after making and changes and then commit and push the changes to my blog repo, simple right?</p>
-<p>I&rsquo;ve been looking into <a href="https://github.com/features/actions">GitHub actions</a> recently and doing quite a bit of devopsy stuff at <a href="https://github.com/features/actions">work</a> so I thought this might be another ripe opportunity to take advantage of automation to make my life just that little bit easier.</p>
-<p>An added advantage to letting GitHub handle this is that I can then write or edit blog posts on the go via the GitHub UI, when I don&rsquo;t easily have access to my laptop and usual build environment.</p>
-<p>When I push to <code>master</code> of my blog repo, I want a workflow to do the following for me:</p>
-<ol>
-<li>Build latest static site built with a specific version of Hugo</li>
-<li>Commit to <code>gh-pages</code> branch (if there are changes)</li>
-<li>Push to remote <code>gh-pages</code> branch (if there are changes)</li>
-</ol>
-<p>I want to use a specific version of Hugo so I can be sure I tested my blog on this same version locally, rather than just pull in say the latest version from <code>apt-get</code>. I want to use the <code>gh-pages</code> branch approach rather than serving the site from a directory on <code>master</code> because I don&rsquo;t want to have to do a <code>git pull</code> everytime I make any changes to fetch the latest automatic commits.</p>
-<p>Here&rsquo;s the full workflow that I came up with:</p>
-<p><em><a href="https://github.com/mtharrison/matt-harrison.com2/blob/master/.github/workflows/build.yml">.github/workflows/build.yml</a></em></p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml"><span style="color:#66d9ef">name</span>: build
-
-<span style="color:#66d9ef">on</span>:
-  <span style="color:#66d9ef">push</span>:
-    <span style="color:#66d9ef">branches</span>: [master]
-
-<span style="color:#66d9ef">jobs</span>:
-  <span style="color:#66d9ef">build</span>:
-    <span style="color:#66d9ef">name</span>: Build Hugo Site
-    <span style="color:#66d9ef">runs-on</span>: ubuntu-latest
-    <span style="color:#66d9ef">steps</span>:
-      - <span style="color:#66d9ef">name</span>: Install Hugo
-        <span style="color:#66d9ef">env</span>:
-          <span style="color:#66d9ef">HUGO_VERSION</span>: <span style="color:#ae81ff">0.74.1</span>
-        <span style="color:#66d9ef">run</span>: <span style="color:#e6db74">|
-</span><span style="color:#e6db74">          mkdir ~/hugo</span>
-          cd ~/hugo
-          curl -L <span style="color:#e6db74">&#34;https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_Linux-64bit.tar.gz&#34;</span> --output hugo.tar.gz
-          tar -xvzf hugo.tar.gz
-          sudo mv hugo /usr/local/bin
-
-      - <span style="color:#66d9ef">name</span>: Checkout master branch
-        <span style="color:#66d9ef">uses</span>: actions/checkout@v2
-        <span style="color:#66d9ef">with</span>:
-          <span style="color:#66d9ef">ref</span>: master
-          <span style="color:#66d9ef">path</span>: main
-          <span style="color:#66d9ef">submodules</span>: <span style="color:#66d9ef">true</span>
-
-      - <span style="color:#66d9ef">name</span>: Checkout gh-pages branch
-        <span style="color:#66d9ef">uses</span>: actions/checkout@v2
-        <span style="color:#66d9ef">with</span>:
-          <span style="color:#66d9ef">ref</span>: gh-pages
-          <span style="color:#66d9ef">path</span>: gh-pages
-
-      - <span style="color:#66d9ef">name</span>: Hugo Build
-        <span style="color:#66d9ef">run</span>: cd main <span style="color:#75715e">&amp;&amp;</span> hugo
-
-      - <span style="color:#66d9ef">name</span>: Copy files
-        <span style="color:#66d9ef">run</span>: cp -rf main/public/* gh-pages/
-
-      - <span style="color:#66d9ef">name</span>: Commit changes
-        <span style="color:#66d9ef">run</span>: <span style="color:#e6db74">|
-</span><span style="color:#e6db74">          cd gh-pages</span>
-
-          git config --local user.email <span style="color:#e6db74">&#34;actions@github.com&#34;</span>
-          git config --local user.name <span style="color:#e6db74">&#34;GitHub Action&#34;</span>
-
-          git add -A .
-
-          if git diff-index --quiet HEAD --; then
-            echo <span style="color:#e6db74">&#34;No changes...&#34;</span>
-          else
-            git commit -m <span style="color:#e6db74">&#34;[CI] build hugo static site&#34;</span>
-            git push
-          fi
-</code></pre></div><p>I think the workflow is pretty simple to understand, however I&rsquo;ll go through what each part does.</p>
-<p>The following part defines the name of the workflow and also how it should be triggered. In this case I only want my <code>build</code> workflow to be triggered when a push happens on the <code>master</code> branch.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml"><span style="color:#66d9ef">name</span>: build
-
-<span style="color:#66d9ef">on</span>:
-  <span style="color:#66d9ef">push</span>:
-    <span style="color:#66d9ef">branches</span>: [master]
-</code></pre></div><p>The following step installs the Hugo binary by pulling a specific version from GitHub releases. I&rsquo;ve used an environment variable to define the version that I&rsquo;m interested in. When new releases come out, I will first test them locally before bumping this. In practice I don&rsquo;t change this too often. <code>run</code> just runs a shell script that you pass as a string.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml">    <span style="color:#66d9ef">steps</span>:
-      - <span style="color:#66d9ef">name</span>: Install Hugo
-        <span style="color:#66d9ef">env</span>:
-          <span style="color:#66d9ef">HUGO_VERSION</span>: <span style="color:#ae81ff">0.74.1</span>
-        <span style="color:#66d9ef">run</span>: <span style="color:#e6db74">|
-</span><span style="color:#e6db74">          mkdir ~/hugo</span>
-          cd ~/hugo
-          curl -L <span style="color:#e6db74">&#34;https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_Linux-64bit.tar.gz&#34;</span> --output hugo.tar.gz
-          tar -xvzf hugo.tar.gz
-          sudo mv hugo /usr/local/bin
-</code></pre></div><p>Next up I use a prebaked Action to checkout both the <code>master</code> (with raw posts) and the <code>gh-pages</code> (generated static site) branches. Additionally, I checkout submodules for the <code>master</code> branch as my theme is included via a Git submodule. I check these 2 branches out side-by-side into 2 different directories.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml">    <span style="color:#66d9ef">steps</span>:
-
-      ...
-
-      - <span style="color:#66d9ef">name</span>: Checkout master branch
-        <span style="color:#66d9ef">uses</span>: actions/checkout@v2
-        <span style="color:#66d9ef">with</span>:
-          <span style="color:#66d9ef">ref</span>: master
-          <span style="color:#66d9ef">path</span>: main
-          <span style="color:#66d9ef">submodules</span>: <span style="color:#66d9ef">true</span>
-
-      - <span style="color:#66d9ef">name</span>: Checkout gh-pages branch
-        <span style="color:#66d9ef">uses</span>: actions/checkout@v2
-        <span style="color:#66d9ef">with</span>:
-          <span style="color:#66d9ef">ref</span>: gh-pages
-          <span style="color:#66d9ef">path</span>: gh-pages
-</code></pre></div><p>Next I want to actually build the static site. This is as easy as calling <code>hugo</code> in the directory containing the <code>master</code> branch. Then I&rsquo;ll copy the generated files over to the checked out <code>gh-pages</code> branch dir.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml">    <span style="color:#66d9ef">steps</span>:
-
-      ...
-
-      - <span style="color:#66d9ef">name</span>: Hugo Build
-        <span style="color:#66d9ef">run</span>: cd main <span style="color:#75715e">&amp;&amp;</span> hugo
-
-      - <span style="color:#66d9ef">name</span>: Copy files
-        <span style="color:#66d9ef">run</span>: cp -rf main/public/* gh-pages/
-</code></pre></div><p>In this final step, I set up some config so we can actually change things in <code>git</code>. Next inside the <code>gh-pages</code> dir I check if anything has actually changed (we&rsquo;re comparing what was checked out from the remote <code>gh-pages</code> branch versus what we just generated from <code>master</code>). If nothing changed, there&rsquo;s nothing to do. Otherwise we&rsquo;ll make a new commit and push the changes.</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-yml" data-lang="yml">    <span style="color:#66d9ef">steps</span>:
-
-      ...
-
-      - <span style="color:#66d9ef">name</span>: Commit changes
-        <span style="color:#66d9ef">run</span>: <span style="color:#e6db74">|
-</span><span style="color:#e6db74">          cd gh-pages</span>
-
-          git config --local user.email <span style="color:#e6db74">&#34;actions@github.com&#34;</span>
-          git config --local user.name <span style="color:#e6db74">&#34;GitHub Action&#34;</span>
-
-          git add -A .
-
-          if git diff-index --quiet HEAD --; then
-            echo <span style="color:#e6db74">&#34;No changes...&#34;</span>
-          else
-            git commit -m <span style="color:#e6db74">&#34;[CI] build hugo static site&#34;</span>
-            git push
-          fi
-</code></pre></div><p>Once the changes are pushed up to <code>gh-pages</code> GitHub will take care of deploying the new static files to my site here.</p>
-<p>You may wonder if the <code>git push</code> that happens within the workflow will trigger another build and result in an infinite loop. Thankfully the GitHub folks have thought about that and any <a href="https://docs.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#using-the-github_token-in-a-workflow">events triggered from your workflow will not in turn triggers new workflows</a>.</p>
-<p>So in summary I can just add new posts to my blog as <code>.md</code> files, push them to <code>master</code> and GitHub will take care of building my static site and redeploying it all within a matter of seconds. And all happening automatically via GitHub Actions and GitHub Pages 🚀</p>
-<p><img src="https://cldup.com/xKUxlqHIQc.png" alt="magic"></p>
-
-</div>
-
-
-  </main>
-
-  <footer>
-  <div>
-    &copy; Matt Harrison 2026
-
-    &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>
-
-    
-  </div>
-</footer>
-
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/js/all.min.js"
-          integrity="sha256-MAgcygDRahs+F/Nk5Vz387whB4kSK9NXlDN3w58LLq0="
-          crossorigin="anonymous"></script>
-
-  <script src="/js/blog.js"></script>
-
-  
-</body>
-</html>
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>(function(){try{var e=localStorage.getItem("theme"),t=e==="light"||e==="dark"?e:window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch{document.documentElement.setAttribute("data-theme","light")}})()</script><title>Automating this Hugo Blog with GitHub Actions · Matt Harrison</title><meta name=description content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that’s a lot of great stuff for …"><meta name=author content="Matt Harrison"><link rel=canonical href=https://matt-harrison.com/posts/github-actions-hugo/><meta property="og:title" content="Automating this Hugo Blog with GitHub Actions"><meta property="og:description" content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that’s a lot of great stuff for …"><meta property="og:url" content="https://matt-harrison.com/posts/github-actions-hugo/"><meta property="og:site_name" content="Matt Harrison"><meta property="og:type" content="article"><meta property="og:image" content="https://matt-harrison.com/images/profile.jpg"><meta property="article:published_time" content="2020-07-14T00:00:00+01:00"><meta name=twitter:card content="summary"><meta name=twitter:title content="Automating this Hugo Blog with GitHub Actions"><meta name=twitter:description content="This Blog is built with the wonderful Hugo static site generator. It is hosted on GitHub pages too and uses the Soho theme - that’s a lot of great stuff for …"><meta name=twitter:image content="https://matt-harrison.com/images/profile.jpg"><link rel=alternate type=application/rss+xml href=https://matt-harrison.com/index.xml title="Matt Harrison"><link rel=icon type=image/png href=/favicon.png><link rel=icon href=/favicon.ico><link rel=stylesheet href=/css/main.css><meta name=generator content="Hugo 0.173.0"></head><body><a class=skip-link href=#main>Skip to content</a><header class=site-header><div class="container site-header__inner"><a class=site-brand href=/><img class=site-avatar src=/images/profile.jpg alt width=32 height=32>
+<span>Matt Harrison</span></a><nav class=site-nav aria-label=Primary><div class=site-nav__links><a class="site-nav__link is-active" href=/posts/ aria-current=page>Writing</a><a class=site-nav__link href=/projects/>Projects</a><a class=site-nav__link href=/about/>About</a></div><a class=icon-btn href=https://github.com/mtharrison aria-label=GitHub rel="me noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483.0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951.0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65.0.0.84-.27 2.75 1.026A9.564 9.564.0 0112 6.844a9.59 9.59.0 012.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688.0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855.0 1.338-.012 2.419-.012 2.747.0.268.18.58.688.482A10.02 10.02.0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+</a><a class=icon-btn href=/index.xml aria-label="RSS feed"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 019 9"/><path d="M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+</a><button id=theme-toggle class=icon-btn type=button aria-label="Toggle color theme" aria-pressed=false>
+<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+</button>
+<button id=menu-toggle class=icon-btn type=button aria-label="Toggle menu" aria-expanded=false aria-controls=mobile-nav>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav></div><nav id=mobile-nav class=mobile-nav aria-label=Mobile hidden><a class="site-nav__link is-active" href=/posts/ aria-current=page>Writing</a><a class=site-nav__link href=/projects/>Projects</a><a class=site-nav__link href=/about/>About</a>
+<a class=site-nav__link href=https://github.com/mtharrison rel="me noopener">GitHub</a>
+<a class=site-nav__link href=/index.xml>RSS</a></nav></header><main id=main class=site-main><div class="container container--narrow"><article class=article><header class=article__header><a class=article__back href=/posts/>&larr; Writing</a><h1 class=article__title>Automating this Hugo Blog with GitHub Actions</h1><div class=article__meta><time datetime=2020-07-14>14 Jul 2020</time>
+<span>&#183; 5 min read</span></div></header><div class=prose><p>This Blog is built with the wonderful <a href=https://gohugo.io/>Hugo</a> static site generator. It is hosted on <a href=https://pages.github.com/>GitHub pages</a> too and uses the <a href=https://themes.gohugo.io//theme/soho/about/>Soho theme</a> - that&rsquo;s a lot of great stuff for free.</p><p>GitHub pages hosts a static site straight off your repo, either via a specific <code>docs</code> folder on <code>master</code> branch or a dedicated <code>gh-pages</code> branch. To build the static directory Hugo just has a simple <code>hugo</code> command to run. Up till now I would run that <code>hugo</code> command after making and changes and then commit and push the changes to my blog repo, simple right?</p><p>I&rsquo;ve been looking into <a href=https://github.com/features/actions>GitHub actions</a> recently and doing quite a bit of devopsy stuff at <a href=https://github.com/features/actions>work</a> so I thought this might be another ripe opportunity to take advantage of automation to make my life just that little bit easier.</p><p>An added advantage to letting GitHub handle this is that I can then write or edit blog posts on the go via the GitHub UI, when I don&rsquo;t easily have access to my laptop and usual build environment.</p><p>When I push to <code>master</code> of my blog repo, I want a workflow to do the following for me:</p><ol><li>Build latest static site built with a specific version of Hugo</li><li>Commit to <code>gh-pages</code> branch (if there are changes)</li><li>Push to remote <code>gh-pages</code> branch (if there are changes)</li></ol><p>I want to use a specific version of Hugo so I can be sure I tested my blog on this same version locally, rather than just pull in say the latest version from <code>apt-get</code>. I want to use the <code>gh-pages</code> branch approach rather than serving the site from a directory on <code>master</code> because I don&rsquo;t want to have to do a <code>git pull</code> everytime I make any changes to fetch the latest automatic commits.</p><p>Here&rsquo;s the full workflow that I came up with:</p><p><em><a href=https://github.com/mtharrison/matt-harrison.com2/blob/master/.github/workflows/build.yml>.github/workflows/build.yml</a></em></p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>build</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>on</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>push</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>branches</span><span class=p>:</span><span class=w> </span><span class=p>[</span><span class=l>master]</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>jobs</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>build</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Build Hugo Site</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>runs-on</span><span class=p>:</span><span class=w> </span><span class=l>ubuntu-latest</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Install Hugo</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>env</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>HUGO_VERSION</span><span class=p>:</span><span class=w> </span><span class=l>0.74.1</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=p>|</span><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          mkdir ~/hugo
+</span></span></span><span class=line><span class=cl><span class=sd>          cd ~/hugo
+</span></span></span><span class=line><span class=cl><span class=sd>          curl -L &#34;https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_Linux-64bit.tar.gz&#34; --output hugo.tar.gz
+</span></span></span><span class=line><span class=cl><span class=sd>          tar -xvzf hugo.tar.gz
+</span></span></span><span class=line><span class=cl><span class=sd>          sudo mv hugo /usr/local/bin</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Checkout master branch</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/checkout@v2</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>with</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>ref</span><span class=p>:</span><span class=w> </span><span class=l>master</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>path</span><span class=p>:</span><span class=w> </span><span class=l>main</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>submodules</span><span class=p>:</span><span class=w> </span><span class=kc>true</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Checkout gh-pages branch</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/checkout@v2</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>with</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>ref</span><span class=p>:</span><span class=w> </span><span class=l>gh-pages</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>path</span><span class=p>:</span><span class=w> </span><span class=l>gh-pages</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Hugo Build</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>cd main &amp;&amp; hugo</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Copy files</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>cp -rf main/public/* gh-pages/</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Commit changes</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=p>|</span><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          cd gh-pages
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          git config --local user.email &#34;actions@github.com&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>          git config --local user.name &#34;GitHub Action&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          git add -A .
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          if git diff-index --quiet HEAD --; then
+</span></span></span><span class=line><span class=cl><span class=sd>            echo &#34;No changes...&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>          else
+</span></span></span><span class=line><span class=cl><span class=sd>            git commit -m &#34;[CI] build hugo static site&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>            git push
+</span></span></span><span class=line><span class=cl><span class=sd>          fi</span><span class=w>
+</span></span></span></code></pre></div><p>I think the workflow is pretty simple to understand, however I&rsquo;ll go through what each part does.</p><p>The following part defines the name of the workflow and also how it should be triggered. In this case I only want my <code>build</code> workflow to be triggered when a push happens on the <code>master</code> branch.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>build</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=nt>on</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>push</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>branches</span><span class=p>:</span><span class=w> </span><span class=p>[</span><span class=l>master]</span><span class=w>
+</span></span></span></code></pre></div><p>The following step installs the Hugo binary by pulling a specific version from GitHub releases. I&rsquo;ve used an environment variable to define the version that I&rsquo;m interested in. When new releases come out, I will first test them locally before bumping this. In practice I don&rsquo;t change this too often. <code>run</code> just runs a shell script that you pass as a string.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Install Hugo</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>env</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>HUGO_VERSION</span><span class=p>:</span><span class=w> </span><span class=l>0.74.1</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=p>|</span><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          mkdir ~/hugo
+</span></span></span><span class=line><span class=cl><span class=sd>          cd ~/hugo
+</span></span></span><span class=line><span class=cl><span class=sd>          curl -L &#34;https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_Linux-64bit.tar.gz&#34; --output hugo.tar.gz
+</span></span></span><span class=line><span class=cl><span class=sd>          tar -xvzf hugo.tar.gz
+</span></span></span><span class=line><span class=cl><span class=sd>          sudo mv hugo /usr/local/bin</span><span class=w>
+</span></span></span></code></pre></div><p>Next up I use a prebaked Action to checkout both the <code>master</code> (with raw posts) and the <code>gh-pages</code> (generated static site) branches. Additionally, I checkout submodules for the <code>master</code> branch as my theme is included via a Git submodule. I check these 2 branches out side-by-side into 2 different directories.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span><span class=l>...</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Checkout master branch</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/checkout@v2</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>with</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>ref</span><span class=p>:</span><span class=w> </span><span class=l>master</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>path</span><span class=p>:</span><span class=w> </span><span class=l>main</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>submodules</span><span class=p>:</span><span class=w> </span><span class=kc>true</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Checkout gh-pages branch</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>actions/checkout@v2</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>with</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>ref</span><span class=p>:</span><span class=w> </span><span class=l>gh-pages</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>          </span><span class=nt>path</span><span class=p>:</span><span class=w> </span><span class=l>gh-pages</span><span class=w>
+</span></span></span></code></pre></div><p>Next I want to actually build the static site. This is as easy as calling <code>hugo</code> in the directory containing the <code>master</code> branch. Then I&rsquo;ll copy the generated files over to the checked out <code>gh-pages</code> branch dir.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span><span class=l>...</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Hugo Build</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>cd main &amp;&amp; hugo</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Copy files</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=l>cp -rf main/public/* gh-pages/</span><span class=w>
+</span></span></span></code></pre></div><p>In this final step, I set up some config so we can actually change things in <code>git</code>. Next inside the <code>gh-pages</code> dir I check if anything has actually changed (we&rsquo;re comparing what was checked out from the remote <code>gh-pages</code> branch versus what we just generated from <code>master</code>). If nothing changed, there&rsquo;s nothing to do. Otherwise we&rsquo;ll make a new commit and push the changes.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yml data-lang=yml><span class=line><span class=cl><span class=w>    </span><span class=nt>steps</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span><span class=l>...</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>      </span>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Commit changes</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>        </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=p>|</span><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          cd gh-pages
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          git config --local user.email &#34;actions@github.com&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>          git config --local user.name &#34;GitHub Action&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          git add -A .
+</span></span></span><span class=line><span class=cl><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>          if git diff-index --quiet HEAD --; then
+</span></span></span><span class=line><span class=cl><span class=sd>            echo &#34;No changes...&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>          else
+</span></span></span><span class=line><span class=cl><span class=sd>            git commit -m &#34;[CI] build hugo static site&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>            git push
+</span></span></span><span class=line><span class=cl><span class=sd>          fi</span><span class=w>
+</span></span></span></code></pre></div><p>Once the changes are pushed up to <code>gh-pages</code> GitHub will take care of deploying the new static files to my site here.</p><p>You may wonder if the <code>git push</code> that happens within the workflow will trigger another build and result in an infinite loop. Thankfully the GitHub folks have thought about that and any <a href=https://docs.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#using-the-github_token-in-a-workflow>events triggered from your workflow will not in turn triggers new workflows</a>.</p><p>So in summary I can just add new posts to my blog as <code>.md</code> files, push them to <code>master</code> and GitHub will take care of building my static site and redeploying it all within a matter of seconds. And all happening automatically via GitHub Actions and GitHub Pages 🚀</p><p><img src=https://cldup.com/xKUxlqHIQc.png alt=magic></p></div><nav class=article__nav aria-label="Post navigation"><a class=article__nav-link href=/posts/github-actions/><span>&larr; Older</span>
+<strong>First experience with GitHub Actions</strong>
+</a><a class=article__nav-link href=/posts/25-3-23-smishing-sms-bot/><span>Newer &rarr;</span>
+<strong>Stay Ahead of Scammers: A GPT-4 powered SMS bot to Keep You Safe from Phishing Texts</strong></a></nav></article></div></main><footer class=site-footer><div class="container site-footer__inner"><span>&copy; 2026 Matt Harrison</span><nav aria-label=Footer><a href=https://github.com/mtharrison rel="me noopener">GitHub</a><a href=https://www.linkedin.com/in/mtharrison/ rel="me noopener">LinkedIn</a><a href=https://stackoverflow.com/users/1402929/matt-harrison rel="me noopener">Stack Overflow</a><a href=https://edgewiselogic.dev/ rel=noopener>Edgewise</a><a href=https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit rel=noopener>Resume</a>
+<a href=/index.xml>RSS</a></nav></div></footer><script src=/js/main.js defer></script></body></html>

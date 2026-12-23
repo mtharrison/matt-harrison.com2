@@ -1,615 +1,71 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-us" lang="en-us">
-<head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Hugo 0.74.1" />
-
-  <title>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs &middot; Matt Harrison</title>
-
-  <meta name="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself." />
-
-  
-
-<meta itemprop="name" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs">
-<meta itemprop="description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself.">
-<meta itemprop="datePublished" content="2026-12-18T21:15:00&#43;00:00" />
-<meta itemprop="dateModified" content="2026-12-18T21:15:00&#43;00:00" />
-<meta itemprop="wordCount" content="2349">
-
-
-
-<meta itemprop="keywords" content="" />
-
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs"/>
-<meta name="twitter:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself."/>
-
-
-<meta property="og:title" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs" />
-<meta property="og:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself." />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/" />
-<meta property="article:published_time" content="2026-12-18T21:15:00+00:00" />
-<meta property="article:modified_time" content="2026-12-18T21:15:00+00:00" />
-
-
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/print.css"
-        media="print">
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/poole.css">
-
-  <link type="text/css"
-        rel="stylesheet"
-        href="/css/hyde.css">
-
-  
-<style type="text/css">
-  .sidebar {
-    background-color: #141b19;
-  }
-
-  .read-more-link a {
-    border-color: #141b19;
-  }
-
-  .pagination li a {
-    color: #141b19;
-    border: 1px solid #141b19;
-  }
-
-  .pagination li.active a {
-    background-color: #141b19;
-  }
-
-  .pagination li a:hover {
-    background-color: #141b19;
-    opacity: 0.75;
-  }
-
-  footer a,
-  .content a,
-  .related-posts li a:hover {
-    color: #141b19;
-  }
-</style>
-
-
-
-  <link type="text/css" rel="stylesheet" href="/css/blog.css">
-
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700&display=swap">
-
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css"
-        integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk="
-        crossorigin="anonymous" />
-
-  <link rel="apple-touch-icon-precomposed"
-        sizes="144x144"
-        href="/apple-touch-icon-144-precomposed.png">
-
-  <link rel="shortcut icon" href="/favicon.png">
-
-  
-  </head>
-<body>
-  <aside class="sidebar">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2897591057477195"
-     crossorigin="anonymous"></script>
-    <div class="container">
-      <div class="sidebar-about">
-        
-          
-          <div class="author-image">
-            <a href="/"><img src="/images/profile.jpg" class="img-circle img-headshot center" alt="Profile Picture"></a>
-          </div>
-          
-        
-
-        <h1><a href="/">Matt Harrison</a></h1>
-
-        
-        <p class="lead">Software and Machine Learning Engineer based in the UK</p>
-        
-      </div>
-
-      <nav>
-        <ul class="sidebar-nav">
-          <li>
-            <a href="https://github.com/mtharrison">GitHub</a>
-          </li><li>
-            <a href="https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit">Resume</a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </aside>
-
-
-  <main class="content container">
-  <div class="post">
-  <h1>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs</h1>
-
-  <div class="post-date">
-    <time datetime="2026-12-18T21:15:00Z">Dec 18, 2026</time> &middot; 12 min read
-  </div>
-
-  <p>Earlier this week I lost my left AirPod Pro. By the time I realised it was properly missing, Find My said it had last been seen at home four days earlier with a low battery. By then the battery was flat, which meant no playing a sound, no UWB Precision Finding, and no live Bluetooth advertisements to hunt with a scanner app.</p>
-<p>Apple&rsquo;s Find My also does not expose a historical location timeline, and macOS blocks direct access to Find My&rsquo;s local cache.</p>
-<p>At that point the sensible thing to do is tidy the house properly. Instead, I opened a terminal, pointed Codex at my MacBook and my Mac mini, and spent an hour doing digital forensics on four-day-old system logs. We found the AirPod stuck to a metal corner bracket inside my bed frame.</p>
-<p>In this post I want to lay out where every measurement came from, how the RSSI fingerprinting walk-around worked, and how to replicate the queries on your own Mac.</p>
-<h2 id="1-recovering-the-exact-time-of-death-from-macos-unified-logs">1. Recovering the exact time of death from macOS unified logs</h2>
-<p>macOS retains a surprising amount of Bluetooth Low Energy (BLE) telemetry in its unified logging store (<code>/var/db/diagnostics/</code>), readable without <code>sudo</code> via <code>/usr/bin/log show</code>.</p>
-<p>Specifically, <code>bluetoothd</code> logs Apple Continuity BLE <code>AccessoryStatus</code> packets under the <code>com.apple.bluetooth</code> subsystem (<code>CBStackBLEScanner</code>), including received signal strength (<code>RSSI</code> in dBm) and per-bud / case battery telemetry. Active audio sessions also log <code>A2DP LinkQualityReport</code> entries under <code>Server.Audio</code>.</p>
-<p>Pulling Monday 14 December&rsquo;s logs gave a clean battery drain curve for the left AirPod while the right bud was charging in the case:</p>
-<table>
-<thead>
-<tr>
-<th>Time (Monday 14 Dec)</th>
-<th>Left bud</th>
-<th>Right bud</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>09:19</td>
-<td>98%</td>
-<td>—</td>
-</tr>
-<tr>
-<td>10:47</td>
-<td>77%</td>
-<td>3%</td>
-</tr>
-<tr>
-<td>12:33</td>
-<td>55%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>13:48</td>
-<td>38%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>14:47</td>
-<td>22%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>15:51</td>
-<td>8%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>16:25</td>
-<td>2%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>16:39</td>
-<td>1%</td>
-<td>100%</td>
-</tr>
-<tr>
-<td>16:45</td>
-<td>Signal lost</td>
-<td>—</td>
-</tr>
-<tr>
-<td>19:42</td>
-<td>Missing</td>
-<td>77%</td>
-</tr>
-</tbody>
-</table>
-<p>There were no matching left-bud BLE advertisements after 16:45:07 on Monday.</p>
-<p>The more interesting signal was the RSSI trace in the final two minutes before it vanished. Remember that RSSI is measured in dBm (negative numbers), so values closer to <code>0</code> mean a stronger signal:</p>
-<table>
-<thead>
-<tr>
-<th>Time</th>
-<th>Left AirPod → MacBook RSSI</th>
-<th>Event</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>16:43:24</td>
-<td><code>-65 dBm</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>16:43:56</td>
-<td><code>-54 dBm</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>16:44:04</td>
-<td><code>-49 dBm</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>16:44:11</td>
-<td><code>-36 dBm</code></td>
-<td>Peak signal</td>
-</tr>
-<tr>
-<td>16:44:25</td>
-<td><code>-41 dBm</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>16:44:26</td>
-<td><code>-42 dBm</code></td>
-<td>—</td>
-</tr>
-<tr>
-<td>16:44:28</td>
-<td>—</td>
-<td>Mac audio connection released</td>
-</tr>
-<tr>
-<td>16:45:07</td>
-<td>—</td>
-<td>BLE signal lost</td>
-</tr>
-</tbody>
-</table>
-<p><code>-36 dBm</code> for BLE is genuinely close. Typical BLE transmit power sits around <code>0</code> to <code>+4 dBm</code> and free-space path loss at 2.4 GHz is roughly <code>40 dB</code> at 1 metre, so <code>-36 dBm</code> puts the earbud roughly within arm&rsquo;s reach of the laptop right before it died.</p>
-<p>That gave me a sharp timestamp (<code>16:44</code> on Monday) and a strong lead: wherever the MacBook was at 16:44, the AirPod was probably right next to it.</p>
-<p>The catch is that my MacBook moves all over the house.</p>
-<h2 id="2-reconstructing-what-the-macbook-was-doing-via-powerlog">2. Reconstructing what the MacBook was doing via PowerLog</h2>
-<p>To narrow down where the laptop was, I checked macOS&rsquo;s PowerLog SQLite databases in <code>/var/db/powerlog/Library/BatteryLife/</code>. This directory holds both <code>CurrentPowerlog.PLSQL</code> and gzipped daily archives in <code>Archives/powerlog_YYYY-MM-DD_*.PLSQL.gz</code>. On macOS they are world-readable without root.</p>
-<p>Querying Monday&rsquo;s archive around 16:44 immediately ruled out my office desk, where the laptop is normally plugged into power and an external display:</p>
-<table>
-<thead>
-<tr>
-<th>Evidence</th>
-<th>Finding at 16:44</th>
-<th>PowerLog table</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Power</td>
-<td>Battery at 25%, unplugged (<code>ExternalConnected = 0</code>)</td>
-<td><code>PLBatteryAgent_EventBackward_Battery</code></td>
-</tr>
-<tr>
-<td>External monitor</td>
-<td>DisplayPort inactive (<code>Active = 0</code>)</td>
-<td><code>PLPeripheralAgent_EventForward_DisplayPort</code></td>
-</tr>
-<tr>
-<td>Laptop lid</td>
-<td>Open (closed later at 17:36:53)</td>
-<td><code>PLPeripheralAgent_EventForward_ClamshellState</code></td>
-</tr>
-<tr>
-<td>Active app</td>
-<td>Google Chrome (from 16:17:56; login window at 16:45:30)</td>
-<td><code>PLApplicationAgent_EventForward_FrontmostApp</code></td>
-</tr>
-<tr>
-<td>Network</td>
-<td>~582 MB Wi-Fi traffic to Chrome across surrounding intervals</td>
-<td><code>PLProcessNetworkAgent_EventInterval_UsageDiff</code></td>
-</tr>
-<tr>
-<td>Idle / sleep</td>
-<td>Last trackpad activity 16:44:04; asleep at 16:46:20</td>
-<td><code>PLSleepWakeAgent_EventForward_UserIdle</code></td>
-</tr>
-<tr>
-<td>Wi-Fi</td>
-<td>5 GHz, channel 36 (no historical RSSI stored)</td>
-<td><code>PLWifiAgent_EventBackward_CumulativePropertiesMac</code></td>
-</tr>
-</tbody>
-</table>
-<p>Combined with the audio/media logs showing Spotify received a pause command at <code>16:44:04</code>, the sequence was very clear:</p>
-<ol>
-<li><code>16:17:56</code> — Chrome becomes the frontmost app on an unplugged laptop, pulling ~582 MB over Wi-Fi across the surrounding reporting intervals.</li>
-<li><code>16:44:04</code> — Last trackpad interaction and Spotify receives a pause command.</li>
-<li><code>16:44:11</code> — Left AirPod RSSI jumps to <code>-36 dBm</code> (consistent with taking it out near the laptop).</li>
-<li><code>16:44:28</code> — Audio connection drops.</li>
-<li><code>16:45:07</code> — AirPod BLE signal disappears for good.</li>
-<li><code>16:46:20</code> — MacBook sleeps from inactivity, lid still open.</li>
-</ol>
-<p>My first thought was to pull historical Wi-Fi RSSI from PowerLog to narrow down distance from the router. No luck: <code>PLWifiAgent_EventBackward_CumulativePropertiesMac</code> stores <code>CurrentChannel</code> and <code>CurrentBandwidth</code>, not signal strength.</p>
-<h2 id="3-indoor-ble-rssi-fingerprinting-with-a-stationary-mac-mini">3. Indoor BLE RSSI fingerprinting with a stationary Mac mini</h2>
-<p>I do, however, have a stationary Mac mini sitting permanently in the router cabinet. It also runs macOS, and it also keeps unified Bluetooth logs.</p>
-<p>SSHing into the Mac mini turned up Monday&rsquo;s BLE scan logs for nearby Apple devices. macOS anonymises device names and rotates BLE identifiers in these logs, so you do not get a neat label saying <code>&quot;Matt's MacBook&quot;</code>. What we did find was a persistent candidate transmitter sitting at a weak, steady RSSI across the exact window we cared about:</p>
-<table>
-<thead>
-<tr>
-<th>Time (Monday)</th>
-<th>Candidate MacBook → Mac mini RSSI</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>16:18</td>
-<td><code>-67 dBm</code></td>
-</tr>
-<tr>
-<td>16:24</td>
-<td><code>-78 dBm</code></td>
-</tr>
-<tr>
-<td>16:33</td>
-<td><code>-79 dBm</code></td>
-</tr>
-<tr>
-<td>16:39</td>
-<td><code>-80 dBm</code></td>
-</tr>
-<tr>
-<td>16:42</td>
-<td><code>-79 dBm</code></td>
-</tr>
-<tr>
-<td>16:43</td>
-<td><code>-78 dBm</code></td>
-</tr>
-<tr>
-<td>16:46</td>
-<td><code>-85 dBm</code> (after MacBook slept)</td>
-</tr>
-</tbody>
-</table>
-<p>That gave a Monday baseline median of <strong><code>-79 dBm</code></strong>.</p>
-<p>To turn <code>-79 dBm</code> into a room candidate, we ran a rudimentary <strong>RSSI fingerprinting</strong> experiment: start live BLE log collection on the Mac mini over SSH, carry the MacBook from room to room, and compare the live median RSSI against Monday&rsquo;s <code>-79 dBm</code>.</p>
-<img src="/images/18-12-26-finding-a-dead-airpod/rssi-fingerprint.svg" alt="Dot plot comparing Monday's -79 dBm target RSSI against room-by-room walk-around readings from the Mac mini">
-<p>Here is what the walk-around recorded from the Mac mini&rsquo;s perspective:</p>
-<table>
-<thead>
-<tr>
-<th>Location</th>
-<th>Median RSSI (Mac mini)</th>
-<th>Range / notes</th>
-<th>Delta vs Monday (<code>-79 dBm</code>)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Bedroom (visit 1)</td>
-<td><code>-78 dBm</code></td>
-<td><code>-79</code> to <code>-78 dBm</code></td>
-<td><code>1 dB</code></td>
-</tr>
-<tr>
-<td>Kitchen</td>
-<td><code>-81 dBm</code></td>
-<td><strong>only 2 samples</strong></td>
-<td><code>2 dB</code></td>
-</tr>
-<tr>
-<td>Bedroom (retest, 1 min)</td>
-<td><code>-76 dBm</code></td>
-<td><code>-81</code> to <code>-74 dBm</code></td>
-<td><code>3 dB</code></td>
-</tr>
-<tr>
-<td>Living room sofa (door closed)</td>
-<td><code>-71 dBm</code></td>
-<td>—</td>
-<td><code>8 dB</code></td>
-</tr>
-<tr>
-<td>Living room sofa (door open)</td>
-<td><code>-70 dBm</code></td>
-<td><code>-76</code> to <code>-67 dBm</code></td>
-<td><code>9 dB</code></td>
-</tr>
-<tr>
-<td>Office desk</td>
-<td><code>-68 dBm</code></td>
-<td><code>-71</code> to <code>-65 dBm</code></td>
-<td><code>11 dB</code></td>
-</tr>
-<tr>
-<td>Router cabinet (30 cm)</td>
-<td><code>-42.5 dBm</code></td>
-<td>peak <code>-38 dBm</code> (positive control)</td>
-<td><code>36.5 dB</code></td>
-</tr>
-</tbody>
-</table>
-<p>The last row is the most important sanity check in the whole exercise. Because BLE identifiers are anonymised, there was a real risk we were tracking some other Apple device in the house. Carrying the MacBook within 30 cm of the Mac mini made the tracked signal jump by <code>34 dB</code> (to <code>-42.5 dBm</code>, peaking at <code>-38 dBm</code>), while the other persistent background device stayed glued to <code>-64 dBm</code>. That is a clean positive control confirming we were actually watching the MacBook.</p>
-<h3 id="adding-two-more-devices-and-where-the-caveats-start">Adding two more devices (and where the caveats start)</h3>
-<p>We also went back to the MacBook&rsquo;s own logs (accounting for the clock offset between the two Macs) to check what nearby Apple devices <em>it</em> had heard on Monday versus during the walk-around.</p>
-<img src="/images/18-12-26-finding-a-dead-airpod/signal-topology.svg" alt="Diagram showing BLE transmitter-to-receiver directions between Left AirPod, MacBook, Mac mini, iPhone and iPad">
-<p>Two candidates stood out via <code>nearbyd</code> and <code>rapportd</code> logs (using model/hotspot/pairing metadata):</p>
-<ol>
-<li><strong>Suspected iPhone:</strong> Median <code>-59 dBm</code> on Monday afternoon. Interestingly, its signal jumped from <code>-73 dBm</code> (16:43:57) to <code>-52 dBm</code> (16:44:08) and <code>-40 dBm</code> (16:45:09) right as Spotify paused and the AirPod peaked — consistent with picking up the phone at the same time. During the walk-around, I had left my iPhone in the bedroom, so the bedroom readings (<code>-62</code>/<code>-63 dBm</code>) naturally matched closest, followed by the kitchen (<code>-66 dBm</code>), office (<code>-75 dBm</code>) and sofa (<code>-76</code>/<code>-82 dBm</code>).</li>
-<li><strong>Suspected wall-mounted iPad (living room Home Assistant dashboard):</strong> Strongest in the living room during the walk-around (<code>-64 dBm</code>), matching its physical position. On Monday between <code>16:15</code> and <code>16:34</code>, its median was <code>-76.5 dBm</code> (close to the bedroom retest of <code>-76.5 dBm</code> and kitchen <code>-76 dBm</code>). <strong>However</strong>, its final two Monday readings were <code>-63</code> and <code>-64 dBm</code> (which point to the living room), and there were no identifiable iPad readings at <code>16:44</code> itself.</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Location</th>
-<th>MacBook → Mac mini</th>
-<th>Suspected iPhone → MacBook</th>
-<th>Suspected iPad → MacBook</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Monday afternoon</td>
-<td><code>-79</code></td>
-<td><code>-59</code></td>
-<td><code>-76.5</code> (16:15–16:34 only)</td>
-</tr>
-<tr>
-<td>Bedroom (visit 1)</td>
-<td><code>-78</code></td>
-<td><code>-62</code></td>
-<td><code>-81</code></td>
-</tr>
-<tr>
-<td>Bedroom (retest)</td>
-<td><code>-76</code></td>
-<td><code>-63</code></td>
-<td><code>-76.5</code></td>
-</tr>
-<tr>
-<td>Kitchen</td>
-<td><code>-81</code> (n = 2)</td>
-<td><code>-66</code></td>
-<td><code>-76</code></td>
-</tr>
-<tr>
-<td>Office desk</td>
-<td><code>-68</code></td>
-<td><code>-75</code></td>
-<td><code>-68.5</code></td>
-</tr>
-<tr>
-<td>Sofa (door open)</td>
-<td><code>-70</code></td>
-<td><code>-76</code></td>
-<td><code>-64</code></td>
-</tr>
-<tr>
-<td>Sofa (door closed)</td>
-<td><code>-71</code></td>
-<td><code>-82</code></td>
-<td><code>-64.5</code></td>
-</tr>
-</tbody>
-</table>
-<p>All values in dBm.</p>
-<h2 id="4-corroborating-with-home-assistant-and-frigate">4. Corroborating with Home Assistant and Frigate</h2>
-<p>Before tearing the bedroom apart, I checked two non-RF log sources running on the Mac mini.</p>
-<p>First, <strong>Home Assistant&rsquo;s SQLite database</strong> (<code>home-assistant_v2.db</code>). My motion sensors happened to be unavailable during that window, but my office ceiling light switch was logged cleanly:</p>
-<ul>
-<li><code>16:06:44</code> — Office ceiling switch turned <strong>on</strong></li>
-<li><code>16:11:06</code> — MacBook screen turned off (PowerLog)</li>
-<li><code>16:11:27</code> — Office ceiling switch turned <strong>off</strong></li>
-<li><code>16:16:02</code> — MacBook screen turned back on</li>
-<li><code>16:17:56</code> — Chrome foregrounded</li>
-<li><code>16:44:04</code>–<code>16:45:07</code> — Spotify paused, AirPod peaks at <code>-36 dBm</code>, AirPod vanishes</li>
-<li><code>18:09:33</code> — Office ceiling switch next turned <strong>on</strong></li>
-</ul>
-<p>That nailed the office hypothesis shut: I finished up in the office around 16:11, turned the light off, took the laptop somewhere else, and did not turn the office light back on for two hours.</p>
-<p>Second, <strong>Frigate</strong> (my front-door NVR). It showed five person detections between <code>16:42</code> and <code>16:49</code>, suspiciously close to <code>16:44</code>. Pulling the retained preview clips showed pedestrians walking along the pavement and someone beside a parked car — nobody came to the door, so I had not been interrupted by a delivery and walked downstairs wearing the bud.</p>
-<h2 id="5-found-it">5. Found it</h2>
-<p>With the office ruled out, no front-door interruption, the laptop running unplugged on battery, and the bedroom matching the RF baseline, I went back and properly dismantled the gap between the mattress and headboard.</p>
-<p>There it was, sitting neatly on the black metal corner bracket under the wooden slats:</p>
-<p align="center">
-  <img src="/images/18-12-26-finding-a-dead-airpod/found.jpg" alt="Missing left AirPod resting on the metal corner bracket inside the bed frame under wooden slats" width="420">
-</p>
-<p>Because AirPods contain small magnets, it had dropped down the side of the mattress and parked itself on the steel bracket where a casual sweep underneath the bed completely missed it.</p>
-<h2 id="how-to-replicate-this-on-your-own-mac">How to replicate this on your own Mac</h2>
-<p>If you lose a Bluetooth device and want to try this before your logs roll over (macOS typically keeps a few days of unified logs depending on volume, and roughly a week of gzipped PowerLog archives), here are the exact places to look.</p>
-<h3 id="1-pull-historical-ble-rssi-and-airpod-battery-from-unified-logs">1. Pull historical BLE RSSI and AirPod battery from unified logs</h3>
-<p>One minor <code>zsh</code> gotcha: <code>log</code> is a shell builtin in <code>zsh</code>, so invoke <code>/usr/bin/log</code> explicitly.</p>
-<p>To inspect historical BLE advertisements (<code>bluetoothd</code> logs AirPod/accessory battery and RSSI under <code>CBStackBLEScanner</code>, and active audio links under <code>Server.Audio</code>):</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">/usr/bin/log show <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --start <span style="color:#e6db74">&#34;2026-12-14 16:00:00&#34;</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --end <span style="color:#e6db74">&#34;2026-12-14 17:00:00&#34;</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --info <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --style compact <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --predicate <span style="color:#e6db74">&#39;(subsystem == &#34;com.apple.bluetooth&#34; AND (eventMessage CONTAINS[c] &#34;RSSI&#34; OR eventMessage CONTAINS[c] &#34;Battery&#34;))&#39;</span>
-</code></pre></div><p>Look for lines like:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-text" data-lang="text">bluetoothd [...] [com.apple.bluetooth:CBStackBLEScanner] Device found changed: CBDevice ..., DsFl 0x80 &lt; AccessoryStatus &gt;, ..., RSSI -52, ..., Battery C +94%, ...
-bluetoothd [...] [com.apple.bluetooth:Server.Audio] A2DP LinkQualityReport: ... TxPwr = 6 dBm, RSSI = -41 ...
-</code></pre></div><p>To see nearby Apple devices (which helps match your iPhone, iPad or laptop across Macs using model identifiers, <code>Hotspot</code>, or <code>MyMe</code>/<code>MyiCloud</code> flags even when device names are obfuscated):</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">/usr/bin/log show <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --start <span style="color:#e6db74">&#34;2026-12-14 16:00:00&#34;</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --end <span style="color:#e6db74">&#34;2026-12-14 17:00:00&#34;</span> <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --info <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --style compact <span style="color:#ae81ff">\
-</span><span style="color:#ae81ff"></span>  --predicate <span style="color:#e6db74">&#39;(process == &#34;nearbyd&#34; OR process == &#34;rapportd&#34; OR process == &#34;sharingd&#34;) AND eventMessage CONTAINS[c] &#34;RSSI&#34;&#39;</span>
-</code></pre></div><h3 id="2-query-macos-powerlog-sqlite-archives">2. Query macOS PowerLog SQLite archives</h3>
-<p>Current telemetry lives in <code>/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL</code>. Older days live in <code>/var/db/powerlog/Library/BatteryLife/Archives/</code> as <code>.PLSQL.gz</code> files. Copy and decompress the day you care about into <code>/tmp</code> so you are not contending with live writes:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">ls -la /var/db/powerlog/Library/BatteryLife/Archives/
-gunzip -c /var/db/powerlog/Library/BatteryLife/Archives/powerlog_2026-12-14_*.PLSQL.gz &gt; /tmp/powerlog.sqlite
-</code></pre></div><p>Timestamps are standard Unix epoch seconds. Here are the queries that established whether the laptop was at a desk or being used unplugged:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-sql" data-lang="sql"><span style="color:#75715e">-- Battery level and external power state
-</span><span style="color:#75715e"></span><span style="color:#66d9ef">SELECT</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts,
-       <span style="color:#66d9ef">Level</span>, ExternalConnected, IsCharging
-<span style="color:#66d9ef">FROM</span> PLBatteryAgent_EventBackward_Battery
-<span style="color:#66d9ef">WHERE</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">BETWEEN</span> <span style="color:#e6db74">&#39;2026-12-14 16:00:00&#39;</span> <span style="color:#66d9ef">AND</span> <span style="color:#e6db74">&#39;2026-12-14 17:00:00&#39;</span>;
-
-<span style="color:#75715e">-- External DisplayPort activity
-</span><span style="color:#75715e"></span><span style="color:#66d9ef">SELECT</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts,
-       Active, HPD_State, PortType
-<span style="color:#66d9ef">FROM</span> PLPeripheralAgent_EventForward_DisplayPort
-<span style="color:#66d9ef">WHERE</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">BETWEEN</span> <span style="color:#e6db74">&#39;2026-12-14 16:00:00&#39;</span> <span style="color:#66d9ef">AND</span> <span style="color:#e6db74">&#39;2026-12-14 17:00:00&#39;</span>;
-
-<span style="color:#75715e">-- Lid open/closed transitions
-</span><span style="color:#75715e"></span><span style="color:#66d9ef">SELECT</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts, closed
-<span style="color:#66d9ef">FROM</span> PLPeripheralAgent_EventForward_ClamshellState
-<span style="color:#66d9ef">WHERE</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">BETWEEN</span> <span style="color:#e6db74">&#39;2026-12-14 16:00:00&#39;</span> <span style="color:#66d9ef">AND</span> <span style="color:#e6db74">&#39;2026-12-14 18:00:00&#39;</span>;
-
-<span style="color:#75715e">-- Frontmost application
-</span><span style="color:#75715e"></span><span style="color:#66d9ef">SELECT</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts, BundleID
-<span style="color:#66d9ef">FROM</span> PLApplicationAgent_EventForward_FrontmostApp
-<span style="color:#66d9ef">WHERE</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">BETWEEN</span> <span style="color:#e6db74">&#39;2026-12-14 16:00:00&#39;</span> <span style="color:#66d9ef">AND</span> <span style="color:#e6db74">&#39;2026-12-14 17:00:00&#39;</span>;
-
-<span style="color:#75715e">-- Per-process Wi-Fi traffic
-</span><span style="color:#75715e"></span><span style="color:#66d9ef">SELECT</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts,
-       ProcessName, WifiIn, WifiOut
-<span style="color:#66d9ef">FROM</span> PLProcessNetworkAgent_EventInterval_UsageDiff
-<span style="color:#66d9ef">WHERE</span> datetime(<span style="color:#66d9ef">timestamp</span>, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">BETWEEN</span> <span style="color:#e6db74">&#39;2026-12-14 16:00:00&#39;</span> <span style="color:#66d9ef">AND</span> <span style="color:#e6db74">&#39;2026-12-14 17:00:00&#39;</span>
-<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> WifiIn <span style="color:#66d9ef">DESC</span>
-<span style="color:#66d9ef">LIMIT</span> <span style="color:#ae81ff">20</span>;
-</code></pre></div><h3 id="3-run-a-live-rssi-walk-around-from-a-stationary-mac">3. Run a live RSSI walk-around from a stationary Mac</h3>
-<p>If you have a second always-on Mac (a Mac mini, iMac or docked Mac Studio), stream its live BLE scanner logs over SSH while carrying your laptop from room to room:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-bash" data-lang="bash">ssh macmini <span style="color:#e6db74">&#39;/usr/bin/log stream --info --style compact --predicate &#34;(process == \&#34;bluetoothd\&#34; OR process == \&#34;nearbyd\&#34; OR process == \&#34;rapportd\&#34;) AND eventMessage CONTAINS[c] \&#34;RSSI\&#34;&#34;&#39;</span> | tee /tmp/ble-walkaround.log
-</code></pre></div><p>If you replicate this, three things will make your data considerably cleaner than mine:</p>
-<ol>
-<li><strong>Stay in each room for at least 60 seconds</strong> (and check sample counts — do not stop at <code>n = 2</code> like I did in the kitchen).</li>
-<li><strong>Always run a positive control</strong> by holding your laptop right next to the stationary Mac at the end so you know for certain which anonymised UUID/device ID is yours.</li>
-<li><strong>Only trust genuinely stationary anchors</strong> (fixed Macs, wall-mounted devices) and check clock skew (<code>date -u</code>) between machines before aligning timestamps to the second.</li>
-</ol>
-<h3 id="4-cross-reference-home-assistant-if-you-run-it">4. Cross-reference Home Assistant (if you run it)</h3>
-<p>Home Assistant&rsquo;s default recorder database (<code>home-assistant_v2.db</code>) makes it straightforward to check lights, plugs or motion sensors around your target timestamp:</p>
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-sql" data-lang="sql"><span style="color:#66d9ef">SELECT</span> datetime(s.last_updated_ts, <span style="color:#e6db74">&#39;unixepoch&#39;</span>, <span style="color:#e6db74">&#39;localtime&#39;</span>) <span style="color:#66d9ef">AS</span> ts,
-       m.entity_id,
-       s.<span style="color:#66d9ef">state</span>
-<span style="color:#66d9ef">FROM</span> states s
-<span style="color:#66d9ef">JOIN</span> states_meta m <span style="color:#66d9ef">ON</span> s.metadata_id <span style="color:#f92672">=</span> m.metadata_id
-<span style="color:#66d9ef">WHERE</span> s.last_updated_ts <span style="color:#66d9ef">BETWEEN</span> strftime(<span style="color:#e6db74">&#39;%s&#39;</span>, <span style="color:#e6db74">&#39;2026-12-14 15:45:00&#39;</span>)
-                            <span style="color:#66d9ef">AND</span> strftime(<span style="color:#e6db74">&#39;%s&#39;</span>, <span style="color:#e6db74">&#39;2026-12-14 18:30:00&#39;</span>)
-  <span style="color:#66d9ef">AND</span> m.entity_id <span style="color:#66d9ef">LIKE</span> <span style="color:#e6db74">&#39;light.%&#39;</span>
-<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> s.last_updated_ts;
-</code></pre></div><h2 id="was-it-worth-it">Was it worth it?</h2>
-<p>Objectively, checking under the mattress for five minutes would have been faster than SSHing into a Mac mini, writing SQL against PowerLog archives and conducting a house-wide BLE radio survey.</p>
-<p>On the other hand, I now know far more about what macOS quietly logs in <code>/var/db/powerlog</code> and <code>bluetoothd</code>, I got my AirPod back without buying a replacement, and I am moderately impressed that four-day-old system logs were enough to narrow a dead piece of plastic down to the right room.</p>
-
-</div>
-
-
-  </main>
-
-  <footer>
-  <div>
-    &copy; Matt Harrison 2026
-
-    &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>
-
-    
-  </div>
-</footer>
-
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/js/all.min.js"
-          integrity="sha256-MAgcygDRahs+F/Nk5Vz387whB4kSK9NXlDN3w58LLq0="
-          crossorigin="anonymous"></script>
-
-  <script src="/js/blog.js"></script>
-
-  
-</body>
-</html>
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><script>(function(){try{var e=localStorage.getItem("theme"),t=e==="light"||e==="dark"?e:window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch{document.documentElement.setAttribute("data-theme","light")}})()</script><title>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs · Matt Harrison</title><meta name=description content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself."><meta name=author content="Matt Harrison"><link rel=canonical href=https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/><meta property="og:title" content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs"><meta property="og:description" content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself."><meta property="og:url" content="https://matt-harrison.com/posts/18-12-26-finding-a-dead-airpod-with-macos-logs/"><meta property="og:site_name" content="Matt Harrison"><meta property="og:type" content="article"><meta property="og:image" content="https://matt-harrison.com/images/profile.jpg"><meta property="article:published_time" content="2026-12-18T21:15:00Z"><meta name=twitter:card content="summary"><meta name=twitter:title content="Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs"><meta name=twitter:description content="How I recovered a flat AirPod by mining four-day-old macOS unified logs, PowerLog SQLite archives, a stationary Mac mini, Home Assistant and Frigate, and how to replicate the queries yourself."><meta name=twitter:image content="https://matt-harrison.com/images/profile.jpg"><link rel=alternate type=application/rss+xml href=https://matt-harrison.com/index.xml title="Matt Harrison"><link rel=icon type=image/png href=/favicon.png><link rel=icon href=/favicon.ico><link rel=stylesheet href=/css/main.css><meta name=generator content="Hugo 0.173.0"></head><body><a class=skip-link href=#main>Skip to content</a><header class=site-header><div class="container site-header__inner"><a class=site-brand href=/><img class=site-avatar src=/images/profile.jpg alt width=32 height=32>
+<span>Matt Harrison</span></a><nav class=site-nav aria-label=Primary><div class=site-nav__links><a class="site-nav__link is-active" href=/posts/ aria-current=page>Writing</a><a class=site-nav__link href=/projects/>Projects</a><a class=site-nav__link href=/about/>About</a></div><a class=icon-btn href=https://github.com/mtharrison aria-label=GitHub rel="me noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483.0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951.0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65.0.0.84-.27 2.75 1.026A9.564 9.564.0 0112 6.844a9.59 9.59.0 012.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688.0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855.0 1.338-.012 2.419-.012 2.747.0.268.18.58.688.482A10.02 10.02.0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+</a><a class=icon-btn href=/index.xml aria-label="RSS feed"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 019 9"/><path d="M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+</a><button id=theme-toggle class=icon-btn type=button aria-label="Toggle color theme" aria-pressed=false>
+<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+</button>
+<button id=menu-toggle class=icon-btn type=button aria-label="Toggle menu" aria-expanded=false aria-controls=mobile-nav>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav></div><nav id=mobile-nav class=mobile-nav aria-label=Mobile hidden><a class="site-nav__link is-active" href=/posts/ aria-current=page>Writing</a><a class=site-nav__link href=/projects/>Projects</a><a class=site-nav__link href=/about/>About</a>
+<a class=site-nav__link href=https://github.com/mtharrison rel="me noopener">GitHub</a>
+<a class=site-nav__link href=/index.xml>RSS</a></nav></header><main id=main class=site-main><div class="container container--narrow"><article class=article><header class=article__header><a class=article__back href=/posts/>&larr; Writing</a><h1 class=article__title>Where did you last see it? Finding a dead AirPod with macOS Bluetooth logs</h1><div class=article__meta><time datetime=2026-12-18>18 Dec 2026</time>
+<span>&#183; 12 min read</span></div><ul class=tag-list><li class=tag>macOS</li><li class=tag>Bluetooth</li><li class=tag>BLE</li><li class=tag>RSSI fingerprinting</li><li class=tag>AirPods</li><li class=tag>unified logging</li><li class=tag>PowerLog</li><li class=tag>Home Assistant</li><li class=tag>indoor positioning</li></ul></header><details class=article__toc><summary>Contents</summary><nav id=TableOfContents><ul><li><a href=#1-recovering-the-exact-time-of-death-from-macos-unified-logs>1. Recovering the exact time of death from macOS unified logs</a></li><li><a href=#2-reconstructing-what-the-macbook-was-doing-via-powerlog>2. Reconstructing what the MacBook was doing via PowerLog</a></li><li><a href=#3-indoor-ble-rssi-fingerprinting-with-a-stationary-mac-mini>3. Indoor BLE RSSI fingerprinting with a stationary Mac mini</a><ul><li><a href=#adding-two-more-devices-and-where-the-caveats-start>Adding two more devices (and where the caveats start)</a></li></ul></li><li><a href=#4-corroborating-with-home-assistant-and-frigate>4. Corroborating with Home Assistant and Frigate</a></li><li><a href=#5-found-it>5. Found it</a></li><li><a href=#how-to-replicate-this-on-your-own-mac>How to replicate this on your own Mac</a><ul><li><a href=#1-pull-historical-ble-rssi-and-airpod-battery-from-unified-logs>1. Pull historical BLE RSSI and AirPod battery from unified logs</a></li><li><a href=#2-query-macos-powerlog-sqlite-archives>2. Query macOS PowerLog SQLite archives</a></li><li><a href=#3-run-a-live-rssi-walk-around-from-a-stationary-mac>3. Run a live RSSI walk-around from a stationary Mac</a></li><li><a href=#4-cross-reference-home-assistant-if-you-run-it>4. Cross-reference Home Assistant (if you run it)</a></li></ul></li><li><a href=#was-it-worth-it>Was it worth it?</a></li></ul></nav></details><div class=prose><p>Earlier this week I lost my left AirPod Pro. By the time I realised it was properly missing, Find My said it had last been seen at home four days earlier with a low battery. By then the battery was flat, which meant no playing a sound, no UWB Precision Finding, and no live Bluetooth advertisements to hunt with a scanner app.</p><p>Apple&rsquo;s Find My also does not expose a historical location timeline, and macOS blocks direct access to Find My&rsquo;s local cache.</p><p>At that point the sensible thing to do is tidy the house properly. Instead, I opened a terminal, pointed Codex at my MacBook and my Mac mini, and spent an hour doing digital forensics on four-day-old system logs. We found the AirPod stuck to a metal corner bracket inside my bed frame.</p><p>In this post I want to lay out where every measurement came from, how the RSSI fingerprinting walk-around worked, and how to replicate the queries on your own Mac.</p><h2 id=1-recovering-the-exact-time-of-death-from-macos-unified-logs>1. Recovering the exact time of death from macOS unified logs</h2><p>macOS retains a surprising amount of Bluetooth Low Energy (BLE) telemetry in its unified logging store (<code>/var/db/diagnostics/</code>), readable without <code>sudo</code> via <code>/usr/bin/log show</code>.</p><p>Specifically, <code>bluetoothd</code> logs Apple Continuity BLE <code>AccessoryStatus</code> packets under the <code>com.apple.bluetooth</code> subsystem (<code>CBStackBLEScanner</code>), including received signal strength (<code>RSSI</code> in dBm) and per-bud / case battery telemetry. Active audio sessions also log <code>A2DP LinkQualityReport</code> entries under <code>Server.Audio</code>.</p><p>Pulling Monday 14 December&rsquo;s logs gave a clean battery drain curve for the left AirPod while the right bud was charging in the case:</p><table><thead><tr><th>Time (Monday 14 Dec)</th><th>Left bud</th><th>Right bud</th></tr></thead><tbody><tr><td>09:19</td><td>98%</td><td>—</td></tr><tr><td>10:47</td><td>77%</td><td>3%</td></tr><tr><td>12:33</td><td>55%</td><td>100%</td></tr><tr><td>13:48</td><td>38%</td><td>100%</td></tr><tr><td>14:47</td><td>22%</td><td>100%</td></tr><tr><td>15:51</td><td>8%</td><td>100%</td></tr><tr><td>16:25</td><td>2%</td><td>100%</td></tr><tr><td>16:39</td><td>1%</td><td>100%</td></tr><tr><td>16:45</td><td>Signal lost</td><td>—</td></tr><tr><td>19:42</td><td>Missing</td><td>77%</td></tr></tbody></table><p>There were no matching left-bud BLE advertisements after 16:45:07 on Monday.</p><p>The more interesting signal was the RSSI trace in the final two minutes before it vanished. Remember that RSSI is measured in dBm (negative numbers), so values closer to <code>0</code> mean a stronger signal:</p><table><thead><tr><th>Time</th><th>Left AirPod → MacBook RSSI</th><th>Event</th></tr></thead><tbody><tr><td>16:43:24</td><td><code>-65 dBm</code></td><td>—</td></tr><tr><td>16:43:56</td><td><code>-54 dBm</code></td><td>—</td></tr><tr><td>16:44:04</td><td><code>-49 dBm</code></td><td>—</td></tr><tr><td>16:44:11</td><td><code>-36 dBm</code></td><td>Peak signal</td></tr><tr><td>16:44:25</td><td><code>-41 dBm</code></td><td>—</td></tr><tr><td>16:44:26</td><td><code>-42 dBm</code></td><td>—</td></tr><tr><td>16:44:28</td><td>—</td><td>Mac audio connection released</td></tr><tr><td>16:45:07</td><td>—</td><td>BLE signal lost</td></tr></tbody></table><p><code>-36 dBm</code> for BLE is genuinely close. Typical BLE transmit power sits around <code>0</code> to <code>+4 dBm</code> and free-space path loss at 2.4 GHz is roughly <code>40 dB</code> at 1 metre, so <code>-36 dBm</code> puts the earbud roughly within arm&rsquo;s reach of the laptop right before it died.</p><p>That gave me a sharp timestamp (<code>16:44</code> on Monday) and a strong lead: wherever the MacBook was at 16:44, the AirPod was probably right next to it.</p><p>The catch is that my MacBook moves all over the house.</p><h2 id=2-reconstructing-what-the-macbook-was-doing-via-powerlog>2. Reconstructing what the MacBook was doing via PowerLog</h2><p>To narrow down where the laptop was, I checked macOS&rsquo;s PowerLog SQLite databases in <code>/var/db/powerlog/Library/BatteryLife/</code>. This directory holds both <code>CurrentPowerlog.PLSQL</code> and gzipped daily archives in <code>Archives/powerlog_YYYY-MM-DD_*.PLSQL.gz</code>. On macOS they are world-readable without root.</p><p>Querying Monday&rsquo;s archive around 16:44 immediately ruled out my office desk, where the laptop is normally plugged into power and an external display:</p><table><thead><tr><th>Evidence</th><th>Finding at 16:44</th><th>PowerLog table</th></tr></thead><tbody><tr><td>Power</td><td>Battery at 25%, unplugged (<code>ExternalConnected = 0</code>)</td><td><code>PLBatteryAgent_EventBackward_Battery</code></td></tr><tr><td>External monitor</td><td>DisplayPort inactive (<code>Active = 0</code>)</td><td><code>PLPeripheralAgent_EventForward_DisplayPort</code></td></tr><tr><td>Laptop lid</td><td>Open (closed later at 17:36:53)</td><td><code>PLPeripheralAgent_EventForward_ClamshellState</code></td></tr><tr><td>Active app</td><td>Google Chrome (from 16:17:56; login window at 16:45:30)</td><td><code>PLApplicationAgent_EventForward_FrontmostApp</code></td></tr><tr><td>Network</td><td>~582 MB Wi-Fi traffic to Chrome across surrounding intervals</td><td><code>PLProcessNetworkAgent_EventInterval_UsageDiff</code></td></tr><tr><td>Idle / sleep</td><td>Last trackpad activity 16:44:04; asleep at 16:46:20</td><td><code>PLSleepWakeAgent_EventForward_UserIdle</code></td></tr><tr><td>Wi-Fi</td><td>5 GHz, channel 36 (no historical RSSI stored)</td><td><code>PLWifiAgent_EventBackward_CumulativePropertiesMac</code></td></tr></tbody></table><p>Combined with the audio/media logs showing Spotify received a pause command at <code>16:44:04</code>, the sequence was very clear:</p><ol><li><code>16:17:56</code> — Chrome becomes the frontmost app on an unplugged laptop, pulling ~582 MB over Wi-Fi across the surrounding reporting intervals.</li><li><code>16:44:04</code> — Last trackpad interaction and Spotify receives a pause command.</li><li><code>16:44:11</code> — Left AirPod RSSI jumps to <code>-36 dBm</code> (consistent with taking it out near the laptop).</li><li><code>16:44:28</code> — Audio connection drops.</li><li><code>16:45:07</code> — AirPod BLE signal disappears for good.</li><li><code>16:46:20</code> — MacBook sleeps from inactivity, lid still open.</li></ol><p>My first thought was to pull historical Wi-Fi RSSI from PowerLog to narrow down distance from the router. No luck: <code>PLWifiAgent_EventBackward_CumulativePropertiesMac</code> stores <code>CurrentChannel</code> and <code>CurrentBandwidth</code>, not signal strength.</p><h2 id=3-indoor-ble-rssi-fingerprinting-with-a-stationary-mac-mini>3. Indoor BLE RSSI fingerprinting with a stationary Mac mini</h2><p>I do, however, have a stationary Mac mini sitting permanently in the router cabinet. It also runs macOS, and it also keeps unified Bluetooth logs.</p><p>SSHing into the Mac mini turned up Monday&rsquo;s BLE scan logs for nearby Apple devices. macOS anonymises device names and rotates BLE identifiers in these logs, so you do not get a neat label saying <code>"Matt's MacBook"</code>. What we did find was a persistent candidate transmitter sitting at a weak, steady RSSI across the exact window we cared about:</p><table><thead><tr><th>Time (Monday)</th><th>Candidate MacBook → Mac mini RSSI</th></tr></thead><tbody><tr><td>16:18</td><td><code>-67 dBm</code></td></tr><tr><td>16:24</td><td><code>-78 dBm</code></td></tr><tr><td>16:33</td><td><code>-79 dBm</code></td></tr><tr><td>16:39</td><td><code>-80 dBm</code></td></tr><tr><td>16:42</td><td><code>-79 dBm</code></td></tr><tr><td>16:43</td><td><code>-78 dBm</code></td></tr><tr><td>16:46</td><td><code>-85 dBm</code> (after MacBook slept)</td></tr></tbody></table><p>That gave a Monday baseline median of <strong><code>-79 dBm</code></strong>.</p><p>To turn <code>-79 dBm</code> into a room candidate, we ran a rudimentary <strong>RSSI fingerprinting</strong> experiment: start live BLE log collection on the Mac mini over SSH, carry the MacBook from room to room, and compare the live median RSSI against Monday&rsquo;s <code>-79 dBm</code>.</p><img src=/images/18-12-26-finding-a-dead-airpod/rssi-fingerprint.svg alt="Dot plot comparing Monday's -79 dBm target RSSI against room-by-room walk-around readings from the Mac mini"><p>Here is what the walk-around recorded from the Mac mini&rsquo;s perspective:</p><table><thead><tr><th>Location</th><th>Median RSSI (Mac mini)</th><th>Range / notes</th><th>Delta vs Monday (<code>-79 dBm</code>)</th></tr></thead><tbody><tr><td>Bedroom (visit 1)</td><td><code>-78 dBm</code></td><td><code>-79</code> to <code>-78 dBm</code></td><td><code>1 dB</code></td></tr><tr><td>Kitchen</td><td><code>-81 dBm</code></td><td><strong>only 2 samples</strong></td><td><code>2 dB</code></td></tr><tr><td>Bedroom (retest, 1 min)</td><td><code>-76 dBm</code></td><td><code>-81</code> to <code>-74 dBm</code></td><td><code>3 dB</code></td></tr><tr><td>Living room sofa (door closed)</td><td><code>-71 dBm</code></td><td>—</td><td><code>8 dB</code></td></tr><tr><td>Living room sofa (door open)</td><td><code>-70 dBm</code></td><td><code>-76</code> to <code>-67 dBm</code></td><td><code>9 dB</code></td></tr><tr><td>Office desk</td><td><code>-68 dBm</code></td><td><code>-71</code> to <code>-65 dBm</code></td><td><code>11 dB</code></td></tr><tr><td>Router cabinet (30 cm)</td><td><code>-42.5 dBm</code></td><td>peak <code>-38 dBm</code> (positive control)</td><td><code>36.5 dB</code></td></tr></tbody></table><p>The last row is the most important sanity check in the whole exercise. Because BLE identifiers are anonymised, there was a real risk we were tracking some other Apple device in the house. Carrying the MacBook within 30 cm of the Mac mini made the tracked signal jump by <code>34 dB</code> (to <code>-42.5 dBm</code>, peaking at <code>-38 dBm</code>), while the other persistent background device stayed glued to <code>-64 dBm</code>. That is a clean positive control confirming we were actually watching the MacBook.</p><h3 id=adding-two-more-devices-and-where-the-caveats-start>Adding two more devices (and where the caveats start)</h3><p>We also went back to the MacBook&rsquo;s own logs (accounting for the clock offset between the two Macs) to check what nearby Apple devices <em>it</em> had heard on Monday versus during the walk-around.</p><img src=/images/18-12-26-finding-a-dead-airpod/signal-topology.svg alt="Diagram showing BLE transmitter-to-receiver directions between Left AirPod, MacBook, Mac mini, iPhone and iPad"><p>Two candidates stood out via <code>nearbyd</code> and <code>rapportd</code> logs (using model/hotspot/pairing metadata):</p><ol><li><strong>Suspected iPhone:</strong> Median <code>-59 dBm</code> on Monday afternoon. Interestingly, its signal jumped from <code>-73 dBm</code> (16:43:57) to <code>-52 dBm</code> (16:44:08) and <code>-40 dBm</code> (16:45:09) right as Spotify paused and the AirPod peaked — consistent with picking up the phone at the same time. During the walk-around, I had left my iPhone in the bedroom, so the bedroom readings (<code>-62</code>/<code>-63 dBm</code>) naturally matched closest, followed by the kitchen (<code>-66 dBm</code>), office (<code>-75 dBm</code>) and sofa (<code>-76</code>/<code>-82 dBm</code>).</li><li><strong>Suspected wall-mounted iPad (living room Home Assistant dashboard):</strong> Strongest in the living room during the walk-around (<code>-64 dBm</code>), matching its physical position. On Monday between <code>16:15</code> and <code>16:34</code>, its median was <code>-76.5 dBm</code> (close to the bedroom retest of <code>-76.5 dBm</code> and kitchen <code>-76 dBm</code>). <strong>However</strong>, its final two Monday readings were <code>-63</code> and <code>-64 dBm</code> (which point to the living room), and there were no identifiable iPad readings at <code>16:44</code> itself.</li></ol><table><thead><tr><th>Location</th><th>MacBook → Mac mini</th><th>Suspected iPhone → MacBook</th><th>Suspected iPad → MacBook</th></tr></thead><tbody><tr><td>Monday afternoon</td><td><code>-79</code></td><td><code>-59</code></td><td><code>-76.5</code> (16:15–16:34 only)</td></tr><tr><td>Bedroom (visit 1)</td><td><code>-78</code></td><td><code>-62</code></td><td><code>-81</code></td></tr><tr><td>Bedroom (retest)</td><td><code>-76</code></td><td><code>-63</code></td><td><code>-76.5</code></td></tr><tr><td>Kitchen</td><td><code>-81</code> (n = 2)</td><td><code>-66</code></td><td><code>-76</code></td></tr><tr><td>Office desk</td><td><code>-68</code></td><td><code>-75</code></td><td><code>-68.5</code></td></tr><tr><td>Sofa (door open)</td><td><code>-70</code></td><td><code>-76</code></td><td><code>-64</code></td></tr><tr><td>Sofa (door closed)</td><td><code>-71</code></td><td><code>-82</code></td><td><code>-64.5</code></td></tr></tbody></table><p>All values in dBm.</p><h2 id=4-corroborating-with-home-assistant-and-frigate>4. Corroborating with Home Assistant and Frigate</h2><p>Before tearing the bedroom apart, I checked two non-RF log sources running on the Mac mini.</p><p>First, <strong>Home Assistant&rsquo;s SQLite database</strong> (<code>home-assistant_v2.db</code>). My motion sensors happened to be unavailable during that window, but my office ceiling light switch was logged cleanly:</p><ul><li><code>16:06:44</code> — Office ceiling switch turned <strong>on</strong></li><li><code>16:11:06</code> — MacBook screen turned off (PowerLog)</li><li><code>16:11:27</code> — Office ceiling switch turned <strong>off</strong></li><li><code>16:16:02</code> — MacBook screen turned back on</li><li><code>16:17:56</code> — Chrome foregrounded</li><li><code>16:44:04</code>–<code>16:45:07</code> — Spotify paused, AirPod peaks at <code>-36 dBm</code>, AirPod vanishes</li><li><code>18:09:33</code> — Office ceiling switch next turned <strong>on</strong></li></ul><p>That nailed the office hypothesis shut: I finished up in the office around 16:11, turned the light off, took the laptop somewhere else, and did not turn the office light back on for two hours.</p><p>Second, <strong>Frigate</strong> (my front-door NVR). It showed five person detections between <code>16:42</code> and <code>16:49</code>, suspiciously close to <code>16:44</code>. Pulling the retained preview clips showed pedestrians walking along the pavement and someone beside a parked car — nobody came to the door, so I had not been interrupted by a delivery and walked downstairs wearing the bud.</p><h2 id=5-found-it>5. Found it</h2><p>With the office ruled out, no front-door interruption, the laptop running unplugged on battery, and the bedroom matching the RF baseline, I went back and properly dismantled the gap between the mattress and headboard.</p><p>There it was, sitting neatly on the black metal corner bracket under the wooden slats:</p><p align=center><img src=/images/18-12-26-finding-a-dead-airpod/found.jpg alt="Missing left AirPod resting on the metal corner bracket inside the bed frame under wooden slats" width=420></p><p>Because AirPods contain small magnets, it had dropped down the side of the mattress and parked itself on the steel bracket where a casual sweep underneath the bed completely missed it.</p><h2 id=how-to-replicate-this-on-your-own-mac>How to replicate this on your own Mac</h2><p>If you lose a Bluetooth device and want to try this before your logs roll over (macOS typically keeps a few days of unified logs depending on volume, and roughly a week of gzipped PowerLog archives), here are the exact places to look.</p><h3 id=1-pull-historical-ble-rssi-and-airpod-battery-from-unified-logs>1. Pull historical BLE RSSI and AirPod battery from unified logs</h3><p>One minor <code>zsh</code> gotcha: <code>log</code> is a shell builtin in <code>zsh</code>, so invoke <code>/usr/bin/log</code> explicitly.</p><p>To inspect historical BLE advertisements (<code>bluetoothd</code> logs AirPod/accessory battery and RSSI under <code>CBStackBLEScanner</code>, and active audio links under <code>Server.Audio</code>):</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>/usr/bin/log show <span class=se>\
+</span></span></span><span class=line><span class=cl>  --start <span class=s2>&#34;2026-12-14 16:00:00&#34;</span> <span class=se>\
+</span></span></span><span class=line><span class=cl>  --end <span class=s2>&#34;2026-12-14 17:00:00&#34;</span> <span class=se>\
+</span></span></span><span class=line><span class=cl>  --info <span class=se>\
+</span></span></span><span class=line><span class=cl>  --style compact <span class=se>\
+</span></span></span><span class=line><span class=cl>  --predicate <span class=s1>&#39;(subsystem == &#34;com.apple.bluetooth&#34; AND (eventMessage CONTAINS[c] &#34;RSSI&#34; OR eventMessage CONTAINS[c] &#34;Battery&#34;))&#39;</span>
+</span></span></code></pre></div><p>Look for lines like:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-text data-lang=text><span class=line><span class=cl>bluetoothd [...] [com.apple.bluetooth:CBStackBLEScanner] Device found changed: CBDevice ..., DsFl 0x80 &lt; AccessoryStatus &gt;, ..., RSSI -52, ..., Battery C +94%, ...
+</span></span><span class=line><span class=cl>bluetoothd [...] [com.apple.bluetooth:Server.Audio] A2DP LinkQualityReport: ... TxPwr = 6 dBm, RSSI = -41 ...
+</span></span></code></pre></div><p>To see nearby Apple devices (which helps match your iPhone, iPad or laptop across Macs using model identifiers, <code>Hotspot</code>, or <code>MyMe</code>/<code>MyiCloud</code> flags even when device names are obfuscated):</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>/usr/bin/log show <span class=se>\
+</span></span></span><span class=line><span class=cl>  --start <span class=s2>&#34;2026-12-14 16:00:00&#34;</span> <span class=se>\
+</span></span></span><span class=line><span class=cl>  --end <span class=s2>&#34;2026-12-14 17:00:00&#34;</span> <span class=se>\
+</span></span></span><span class=line><span class=cl>  --info <span class=se>\
+</span></span></span><span class=line><span class=cl>  --style compact <span class=se>\
+</span></span></span><span class=line><span class=cl>  --predicate <span class=s1>&#39;(process == &#34;nearbyd&#34; OR process == &#34;rapportd&#34; OR process == &#34;sharingd&#34;) AND eventMessage CONTAINS[c] &#34;RSSI&#34;&#39;</span>
+</span></span></code></pre></div><h3 id=2-query-macos-powerlog-sqlite-archives>2. Query macOS PowerLog SQLite archives</h3><p>Current telemetry lives in <code>/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL</code>. Older days live in <code>/var/db/powerlog/Library/BatteryLife/Archives/</code> as <code>.PLSQL.gz</code> files. Copy and decompress the day you care about into <code>/tmp</code> so you are not contending with live writes:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>ls -la /var/db/powerlog/Library/BatteryLife/Archives/
+</span></span><span class=line><span class=cl>gunzip -c /var/db/powerlog/Library/BatteryLife/Archives/powerlog_2026-12-14_*.PLSQL.gz &gt; /tmp/powerlog.sqlite
+</span></span></code></pre></div><p>Timestamps are standard Unix epoch seconds. Here are the queries that established whether the laptop was at a desk or being used unplugged:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-sql data-lang=sql><span class=line><span class=cl><span class=c1>-- Battery level and external power state
+</span></span></span><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>       </span><span class=k>Level</span><span class=p>,</span><span class=w> </span><span class=n>ExternalConnected</span><span class=p>,</span><span class=w> </span><span class=n>IsCharging</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>PLBatteryAgent_EventBackward_Battery</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=s1>&#39;2026-12-14 16:00:00&#39;</span><span class=w> </span><span class=k>AND</span><span class=w> </span><span class=s1>&#39;2026-12-14 17:00:00&#39;</span><span class=p>;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=c1>-- External DisplayPort activity
+</span></span></span><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>       </span><span class=n>Active</span><span class=p>,</span><span class=w> </span><span class=n>HPD_State</span><span class=p>,</span><span class=w> </span><span class=n>PortType</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>PLPeripheralAgent_EventForward_DisplayPort</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=s1>&#39;2026-12-14 16:00:00&#39;</span><span class=w> </span><span class=k>AND</span><span class=w> </span><span class=s1>&#39;2026-12-14 17:00:00&#39;</span><span class=p>;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=c1>-- Lid open/closed transitions
+</span></span></span><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w> </span><span class=n>closed</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>PLPeripheralAgent_EventForward_ClamshellState</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=s1>&#39;2026-12-14 16:00:00&#39;</span><span class=w> </span><span class=k>AND</span><span class=w> </span><span class=s1>&#39;2026-12-14 18:00:00&#39;</span><span class=p>;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=c1>-- Frontmost application
+</span></span></span><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w> </span><span class=n>BundleID</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>PLApplicationAgent_EventForward_FrontmostApp</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=s1>&#39;2026-12-14 16:00:00&#39;</span><span class=w> </span><span class=k>AND</span><span class=w> </span><span class=s1>&#39;2026-12-14 17:00:00&#39;</span><span class=p>;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>
+</span></span></span><span class=line><span class=cl><span class=c1>-- Per-process Wi-Fi traffic
+</span></span></span><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>       </span><span class=n>ProcessName</span><span class=p>,</span><span class=w> </span><span class=n>WifiIn</span><span class=p>,</span><span class=w> </span><span class=n>WifiOut</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>PLProcessNetworkAgent_EventInterval_UsageDiff</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=k>timestamp</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=s1>&#39;2026-12-14 16:00:00&#39;</span><span class=w> </span><span class=k>AND</span><span class=w> </span><span class=s1>&#39;2026-12-14 17:00:00&#39;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>ORDER</span><span class=w> </span><span class=k>BY</span><span class=w> </span><span class=n>WifiIn</span><span class=w> </span><span class=k>DESC</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>LIMIT</span><span class=w> </span><span class=mi>20</span><span class=p>;</span><span class=w>
+</span></span></span></code></pre></div><h3 id=3-run-a-live-rssi-walk-around-from-a-stationary-mac>3. Run a live RSSI walk-around from a stationary Mac</h3><p>If you have a second always-on Mac (a Mac mini, iMac or docked Mac Studio), stream its live BLE scanner logs over SSH while carrying your laptop from room to room:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>ssh macmini <span class=s1>&#39;/usr/bin/log stream --info --style compact --predicate &#34;(process == \&#34;bluetoothd\&#34; OR process == \&#34;nearbyd\&#34; OR process == \&#34;rapportd\&#34;) AND eventMessage CONTAINS[c] \&#34;RSSI\&#34;&#34;&#39;</span> <span class=p>|</span> tee /tmp/ble-walkaround.log
+</span></span></code></pre></div><p>If you replicate this, three things will make your data considerably cleaner than mine:</p><ol><li><strong>Stay in each room for at least 60 seconds</strong> (and check sample counts — do not stop at <code>n = 2</code> like I did in the kitchen).</li><li><strong>Always run a positive control</strong> by holding your laptop right next to the stationary Mac at the end so you know for certain which anonymised UUID/device ID is yours.</li><li><strong>Only trust genuinely stationary anchors</strong> (fixed Macs, wall-mounted devices) and check clock skew (<code>date -u</code>) between machines before aligning timestamps to the second.</li></ol><h3 id=4-cross-reference-home-assistant-if-you-run-it>4. Cross-reference Home Assistant (if you run it)</h3><p>Home Assistant&rsquo;s default recorder database (<code>home-assistant_v2.db</code>) makes it straightforward to check lights, plugs or motion sensors around your target timestamp:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-sql data-lang=sql><span class=line><span class=cl><span class=k>SELECT</span><span class=w> </span><span class=n>datetime</span><span class=p>(</span><span class=n>s</span><span class=p>.</span><span class=n>last_updated_ts</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;unixepoch&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;localtime&#39;</span><span class=p>)</span><span class=w> </span><span class=k>AS</span><span class=w> </span><span class=n>ts</span><span class=p>,</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>       </span><span class=n>m</span><span class=p>.</span><span class=n>entity_id</span><span class=p>,</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>       </span><span class=n>s</span><span class=p>.</span><span class=k>state</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>FROM</span><span class=w> </span><span class=n>states</span><span class=w> </span><span class=n>s</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>JOIN</span><span class=w> </span><span class=n>states_meta</span><span class=w> </span><span class=n>m</span><span class=w> </span><span class=k>ON</span><span class=w> </span><span class=n>s</span><span class=p>.</span><span class=n>metadata_id</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>m</span><span class=p>.</span><span class=n>metadata_id</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>WHERE</span><span class=w> </span><span class=n>s</span><span class=p>.</span><span class=n>last_updated_ts</span><span class=w> </span><span class=k>BETWEEN</span><span class=w> </span><span class=n>strftime</span><span class=p>(</span><span class=s1>&#39;%s&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;2026-12-14 15:45:00&#39;</span><span class=p>)</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>                            </span><span class=k>AND</span><span class=w> </span><span class=n>strftime</span><span class=p>(</span><span class=s1>&#39;%s&#39;</span><span class=p>,</span><span class=w> </span><span class=s1>&#39;2026-12-14 18:30:00&#39;</span><span class=p>)</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=k>AND</span><span class=w> </span><span class=n>m</span><span class=p>.</span><span class=n>entity_id</span><span class=w> </span><span class=k>LIKE</span><span class=w> </span><span class=s1>&#39;light.%&#39;</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=k>ORDER</span><span class=w> </span><span class=k>BY</span><span class=w> </span><span class=n>s</span><span class=p>.</span><span class=n>last_updated_ts</span><span class=p>;</span><span class=w>
+</span></span></span></code></pre></div><h2 id=was-it-worth-it>Was it worth it?</h2><p>Objectively, checking under the mattress for five minutes would have been faster than SSHing into a Mac mini, writing SQL against PowerLog archives and conducting a house-wide BLE radio survey.</p><p>On the other hand, I now know far more about what macOS quietly logs in <code>/var/db/powerlog</code> and <code>bluetoothd</code>, I got my AirPod back without buying a replacement, and I am moderately impressed that four-day-old system logs were enough to narrow a dead piece of plastic down to the right room.</p></div><nav class=article__nav aria-label="Post navigation"><a class=article__nav-link href=/posts/9-5-26-langgraph-part-2/><span>&larr; Older</span>
+<strong>LangGraph from scratch, part 2: streaming, subgraphs and dynamic fan-out</strong>
+</a><a class=article__nav-link href=/posts/23-12-26-edgewise/><span>Newer &rarr;</span>
+<strong>Edgewise: building a modern open-source logic analyzer in Rust</strong></a></nav></article></div></main><footer class=site-footer><div class="container site-footer__inner"><span>&copy; 2026 Matt Harrison</span><nav aria-label=Footer><a href=https://github.com/mtharrison rel="me noopener">GitHub</a><a href=https://www.linkedin.com/in/mtharrison/ rel="me noopener">LinkedIn</a><a href=https://stackoverflow.com/users/1402929/matt-harrison rel="me noopener">Stack Overflow</a><a href=https://edgewiselogic.dev/ rel=noopener>Edgewise</a><a href=https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit rel=noopener>Resume</a>
+<a href=/index.xml>RSS</a></nav></div></footer><script src=/js/main.js defer></script></body></html>
