@@ -1,0 +1,12 @@
+{{- with hugo.Data.projects.book }}
+<aside class="book-callout">
+  <div>
+    <h3>{{ .title }}</h3>
+    <p>{{ .description }} Published by {{ .publisher }} ({{ .year }}).</p>
+  </div>
+  <div class="spotlight__actions">
+    {{- with .url }}<a class="btn btn--ghost" href="{{ . }}" rel="noopener">Manning</a>{{ end }}
+    {{- with .repo }}<a class="btn btn--ghost" href="{{ . }}" rel="noopener">Code</a>{{ end }}
+  </div>
+</aside>
+{{- end }}

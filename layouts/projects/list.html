@@ -1,0 +1,30 @@
+{{ define "main" }}
+<div class="container">
+  <header class="article__header">
+    <h1 class="article__title">{{ .Title }}</h1>
+    {{- with .Content }}
+    <div class="prose">{{ . }}</div>
+    {{- end }}
+  </header>
+
+  <section class="section">
+    <div class="section__header">
+      <h2 class="section__title">Featured</h2>
+    </div>
+    {{ partial "spotlight.html" . }}
+  </section>
+
+  <section class="section">
+    <div class="section__header">
+      <h2 class="section__title">Open Source Projects</h2>
+    </div>
+    <div class="project-grid">
+      {{- range hugo.Data.projects.selected }}
+        {{ partial "project-card.html" . }}
+      {{- end }}
+    </div>
+  </section>
+
+  {{ partial "book-callout.html" . }}
+</div>
+{{ end }}

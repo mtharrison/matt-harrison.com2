@@ -1,4 +1,5 @@
 name: build
+
 on:
   push:
     branches: [master]
@@ -6,53 +7,59 @@ on:
     - cron: '0 6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Hugo Site
     runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.173.0
     steps:
-      - name: Install Hugo
-        env:
-          HUGO_VERSION: 0.74.1
+      - name: Install Hugo Extended
         run: |
-          mkdir ~/hugo
-          cd ~/hugo
-          curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_Linux-64bit.tar.gz" --output hugo.tar.gz
-          tar -xvzf hugo.tar.gz
-          sudo mv hugo /usr/local/bin
+          mkdir -p /tmp/hugo
+          curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" -o /tmp/hugo/hugo.tar.gz
+          tar -xzf /tmp/hugo/hugo.tar.gz -C /tmp/hugo hugo
+          sudo mv /tmp/hugo/hugo /usr/local/bin/hugo
+          rm -rf /tmp/hugo
+          hugo version
 
       - name: Checkout master branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           ref: master
           path: main
-          submodules: true
 
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: gh-pages
 
-      - name: Hugo Build
-        run: cd main && hugo
+      - name: Build site
+        run: |
+          cd main
+          hugo --gc --minify
 
-      - name: Copy files
-        run: cp -rf main/public/* gh-pages/
+      - name: Publish to gh-pages directory
+        run: |
+          find gh-pages -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'CNAME' -exec rm -rf {} +
+          cp -a main/public/. gh-pages/
+          if [ ! -f gh-pages/CNAME ]; then
+            echo "matt-harrison.com" > gh-pages/CNAME
+          fi
 
-      - name: Commit changes
+      - name: Commit and push changes
         run: |
           cd gh-pages
-
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Action"
-
           git add -A .
-
           if git diff-index --quiet HEAD --; then
             echo "No changes..."
           else
             git commit -m "[CI] build hugo static site"
             git push
           fi
-

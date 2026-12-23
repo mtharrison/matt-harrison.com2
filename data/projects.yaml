@@ -1,0 +1,74 @@
+featured:
+  name: Edgewise
+  tagline: Modern, hardware-agnostic logic analyzer with signal intelligence, capture diffing, timing contracts, and bus pipeline tracing.
+  license: MIT
+  logo: https://raw.githubusercontent.com/mtharrison/edgewise/main/docs/logo.svg
+  media: https://raw.githubusercontent.com/mtharrison/edgewise/main/docs/media/hero-glide.gif
+  website: https://edgewiselogic.dev/
+  viewer: https://edgewiselogic.dev/viewer/
+  repo: https://github.com/mtharrison/edgewise
+  releases: https://github.com/mtharrison/edgewise/releases
+  highlights:
+    - 60 fps Rust core and zero-upload Wasm Web Viewer for 64 digital channels plus analog waveforms
+    - Native plug-and-play USB drivers for $5 FX2, Saleae Logic 8, Pico, Sipeed SLogic, and sigrok-cli
+    - 9 native Rust decoders, 130+ stacked sigrok Python decoders, and .sr / .csv / .fst / .vcd / .ghw I/O
+    - Signal Intelligence auto-detect, Cross-Capture Diff, Timing Contracts, Pipeline Tracer, and standalone Rust CLI for CI/HIL
+
+selected:
+  - name: nickle
+    repo: https://github.com/mtharrison/nickle
+    stack:
+      - Rust
+      - napi-rs
+      - TypeScript
+      - Node.js
+    description: Memory-mapped binary cache format that opens huge JavaScript object graphs in about a millisecond with lazy decoding.
+
+  - name: loupe
+    repo: https://github.com/mtharrison/loupe
+    stack:
+      - TypeScript
+      - Node.js
+      - LLM
+    description: Lightweight LLM tracing and inspection tool designed for local development workflows.
+
+  - name: pkg-profiler
+    repo: https://github.com/mtharrison/pkg-profiler
+    stack:
+      - TypeScript
+      - Node.js
+    description: Zero-dependency sampling profiler that attributes Node.js wall time by npm package, including async task tracking.
+
+  - name: multibuild-designer
+    repo: https://github.com/mtharrison/multibuild-designer
+    demo: https://mtharrison.github.io/multibuild-designer/
+    stack:
+      - TypeScript
+      - React
+      - Three.js
+    description: Local-first 2D/3D MultiBuild (MultiBoard and MultiBin) wall layout designer with custom STL/3MF import and live bill of materials.
+
+  - name: SpaceMouseHID
+    repo: https://github.com/mtharrison/SpaceMouseHID
+    stack:
+      - Python
+      - macOS
+      - HID
+    description: Autodesk Fusion add-in that drives the viewport from a 3Dconnexion SpaceMouse on macOS without the vendor driver.
+
+  - name: wasmbooth
+    repo: https://github.com/mtharrison/wasmbooth
+    demo: https://mtharrison.github.io/wasmbooth/
+    stack:
+      - Rust
+      - WebAssembly
+      - JavaScript
+    description: Real-time video filter booth compiled from Rust to WebAssembly and running entirely in the browser.
+
+book:
+  title: hapi.js in Action
+  publisher: Manning Publications
+  year: 2016
+  url: https://www.manning.com/books/hapi-js-in-action
+  repo: https://github.com/mtharrison/hapi.js-in-action
+  description: Practical guide to building reliable web applications and APIs with hapi.js and Node.js.

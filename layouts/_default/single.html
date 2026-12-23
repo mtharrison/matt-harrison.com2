@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{- $isPost := eq .Section "posts" -}}
+<div class="container container--narrow">
+  <article class="article">
+    <header class="article__header">
+      {{- if $isPost }}
+      <a class="article__back" href="/posts/">&larr; Writing</a>
+      {{- end }}
+      <h1 class="article__title">{{ .Title }}</h1>
+      {{- if $isPost }}
+      <div class="article__meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+        <span>&middot; {{ .ReadingTime }} min read</span>
+      </div>
+      {{- with .Keywords }}
+      <ul class="tag-list">
+        {{- range . }}
+        <li class="tag">{{ . }}</li>
+        {{- end }}
+      </ul>
+      {{- end }}
+      {{- end }}
+    </header>
+
+    {{- if and $isPost (gt .WordCount 500) (in .TableOfContents "<li") }}
+    <details class="article__toc">
+      <summary>Contents</summary>
+      {{ .TableOfContents }}
+    </details>
+    {{- end }}
+
+    <div class="prose">
+      {{ .Content }}
+    </div>
+
+    {{- if and $isPost (or .PrevInSection .NextInSection) }}
+    <nav class="article__nav" aria-label="Post navigation">
+      {{- with .PrevInSection }}
+      <a class="article__nav-link" href="{{ .RelPermalink }}">
+        <span>&larr; Older</span>
+        <strong>{{ .Title }}</strong>
+      </a>
+      {{- else }}
+      <span></span>
+      {{- end }}
+      {{- with .NextInSection }}
+      <a class="article__nav-link" href="{{ .RelPermalink }}">
+        <span>Newer &rarr;</span>
+        <strong>{{ .Title }}</strong>
+      </a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

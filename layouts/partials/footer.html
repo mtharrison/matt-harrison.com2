@@ -1,0 +1,13 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <span>&copy; {{ now.Year }} {{ .Site.Params.author | default .Site.Title }}</span>
+    <nav aria-label="Footer">
+      {{- with .Site.Params.github }}<a href="{{ . }}" rel="me noopener">GitHub</a>{{ end }}
+      {{- with .Site.Params.linkedin }}<a href="{{ . }}" rel="me noopener">LinkedIn</a>{{ end }}
+      {{- with .Site.Params.stackoverflow }}<a href="{{ . }}" rel="me noopener">Stack Overflow</a>{{ end }}
+      {{- with .Site.Params.edgewise }}<a href="{{ . }}" rel="noopener">Edgewise</a>{{ end }}
+      {{- with .Site.Params.resume }}<a href="{{ . }}" rel="noopener">Resume</a>{{ end }}
+      <a href="/index.xml">RSS</a>
+    </nav>
+  </div>
+</footer>

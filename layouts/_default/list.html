@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{- $posts := .RegularPages.ByDate.Reverse -}}
+<div class="container container--narrow">
+  <header class="article__header">
+    <h1 class="article__title">{{ .Title | default "Writing" }}</h1>
+    <div class="article__meta">
+      <span>{{ len $posts }} articles</span>
+    </div>
+  </header>
+
+  <div class="archive-search">
+    <input id="post-search" type="search" placeholder="Filter articles by title, topic, or keyword…" aria-label="Filter articles" autocomplete="off">
+  </div>
+
+  {{- range $posts.GroupByDate "2006" }}
+  <section class="archive-year">
+    <h2>{{ .Key }}</h2>
+    <div class="post-list">
+      {{- range .Pages }}
+        {{ partial "post-item.html" . }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  <p id="search-empty" hidden>No articles match your search.</p>
+</div>
+{{ end }}

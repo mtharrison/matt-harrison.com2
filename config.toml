@@ -1,38 +1,49 @@
 baseURL = "https://matt-harrison.com/"
-languageCode = "en-us"
+locale = "en-us"
 title = "Matt Harrison"
-theme = "soho"
-disableKinds = ['taxonomy', 'taxonomyTerm']
+disableKinds = ['taxonomy', 'term']
 enableEmoji = true
 
 [params]
-author = "Matt Harrison"
-profilePicture = "images/profile.jpg"
-description = "Software and Machine Learning Engineer based in the UK"
+  author = "Matt Harrison"
+  profilePicture = "images/profile.jpg"
+  description = "Software, ML & systems engineer in Manchester, UK. Building Edgewise, developer tools, and practical AI systems."
+  copyright = "Matt Harrison"
+  license = "CC BY-SA 4.0"
+  licenseURL = "https://creativecommons.org/licenses/by-sa/4.0"
+  themeColor = "#0d1117"
 
-copyright = "Matt Harrison"
-license = "CC BY-SA 4.0"
-licenseURL = "https://creativecommons.org/licenses/by-sa/4.0"
-
-themeColor = "#141b19"
-disqusShortname = 'matt-harrison-1'
-
-customCss = ["css/blog.css"]
-customJs = ["js/blog.js"]
+  github = "https://github.com/mtharrison"
+  linkedin = "https://www.linkedin.com/in/mtharrison/"
+  stackoverflow = "https://stackoverflow.com/users/1402929/matt-harrison"
+  edgewise = "https://edgewiselogic.dev/"
+  resume = "https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit"
 
 [menu]
+  [[menu.main]]
+    name = "Writing"
+    identifier = "writing"
+    url = "/posts/"
+    weight = 10
 
-    [[menu.main]]
-    name = "GitHub"
-    weight = 100
-    identifier = "github"
-    url = "https://github.com/mtharrison"
+  [[menu.main]]
+    name = "Projects"
+    identifier = "projects"
+    url = "/projects/"
+    weight = 20
 
-    [[menu.main]]
-    name = "Resume"
-    weight = 100
-    identifier = "resume"
-    url = "https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit"
+  [[menu.main]]
+    name = "About"
+    identifier = "about"
+    url = "/about/"
+    weight = 30
 
-[markup.goldmark.renderer]
-unsafe= true
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = true
+    lineNos = false

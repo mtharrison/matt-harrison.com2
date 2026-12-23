@@ -1,0 +1,51 @@
+{{ define "main" }}
+<div class="container">
+  <section class="hero">
+    <img class="hero__avatar" src="/images/profile.jpg" alt="Portrait of Matt Harrison" width="96" height="96">
+    <div class="hero__content">
+      <h1 class="hero__title">{{ .Site.Title }}</h1>
+      <p class="hero__lead">Software, ML &amp; systems engineer in Manchester, UK — NearForm × McKinsey, MS CS (ML) @ Georgia Tech. Building fast developer tools, hardware-adjacent software in Rust and TypeScript, and practical AI systems.</p>
+      <div class="hero__links">
+        {{- with .Site.Params.github }}<a href="{{ . }}" rel="me noopener">GitHub</a>{{ end }}
+        {{- with .Site.Params.linkedin }}<a href="{{ . }}" rel="me noopener">LinkedIn</a>{{ end }}
+        {{- with .Site.Params.stackoverflow }}<a href="{{ . }}" rel="me noopener">Stack Overflow</a>{{ end }}
+        <a href="/index.xml">RSS</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__header">
+      <h2 class="section__title">Currently Building</h2>
+    </div>
+    {{ partial "spotlight.html" . }}
+  </section>
+
+  <section class="section">
+    <div class="section__header">
+      <h2 class="section__title">Recent Writing</h2>
+      <a class="section__more" href="/posts/">All writing &rarr;</a>
+    </div>
+    <div class="post-list">
+      {{- $posts := first 8 (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+      {{- range $posts }}
+        {{ partial "post-item.html" . }}
+      {{- end }}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__header">
+      <h2 class="section__title">Selected Projects</h2>
+      <a class="section__more" href="/projects/">All projects &rarr;</a>
+    </div>
+    <div class="project-grid">
+      {{- range hugo.Data.projects.selected }}
+        {{ partial "project-card.html" . }}
+      {{- end }}
+    </div>
+  </section>
+
+  {{ partial "book-callout.html" . }}
+</div>
+{{ end }}

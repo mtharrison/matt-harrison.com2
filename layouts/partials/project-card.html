@@ -1,0 +1,17 @@
+<article class="project-card">
+  <div class="project-card__header">
+    <h3 class="project-card__title"><a href="{{ .repo }}" rel="noopener">{{ .name }}</a></h3>
+    <div class="project-card__links">
+      {{- with .demo }}<a href="{{ . }}" rel="noopener">Demo</a>{{ end }}
+      <a href="{{ .repo }}" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <p class="project-card__desc">{{ .description }}</p>
+  {{- with .stack }}
+  <ul class="tag-list">
+    {{- range . }}
+    <li class="tag">{{ . }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</article>

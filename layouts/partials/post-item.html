@@ -1,0 +1,33 @@
+{{- $summary := "" -}}
+{{- with .RawSummary -}}
+  {{- $summary = . -}}
+{{- else -}}
+  {{- with .Description -}}
+    {{- $summary = . -}}
+  {{- else -}}
+    {{- with .Summary -}}
+      {{- $summary = . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $keywords := "" -}}
+{{- with .Keywords -}}
+  {{- if reflect.IsSlice . -}}
+    {{- $keywords = delimit . " " -}}
+  {{- else -}}
+    {{- $keywords = . -}}
+  {{- end -}}
+{{- end -}}
+{{- $search := lower (printf "%s %s %s" .Title $summary $keywords) -}}
+<article class="post-item" data-search="{{ $search }}">
+  <time class="post-item__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+  <div class="post-item__body">
+    <h3 class="post-item__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    {{- with $summary }}
+    <p class="post-item__summary">{{ . }}</p>
+    {{- end }}
+    <div class="post-item__meta">
+      <span>{{ .ReadingTime }} min read</span>
+    </div>
+  </div>
+</article>

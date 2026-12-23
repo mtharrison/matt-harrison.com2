@@ -1,0 +1,35 @@
+{{- with hugo.Data.projects.featured }}
+<div class="spotlight">
+  <div class="spotlight__header">
+    <img class="spotlight__logo" src="{{ .logo }}" alt="{{ .name }} logo" width="48" height="48">
+    <div class="spotlight__meta">
+      <div>
+        <h3>{{ .name }}</h3>
+        {{- with .license }}<span class="spotlight__badge">{{ . }}</span>{{ end }}
+      </div>
+      <p>{{ .tagline }}</p>
+    </div>
+  </div>
+
+  <div class="spotlight__actions">
+    {{- with .viewer }}<a class="btn btn--primary" href="{{ . }}" rel="noopener">Try Web Viewer</a>{{ end }}
+    {{- with .website }}<a class="btn btn--ghost" href="{{ . }}" rel="noopener">Website</a>{{ end }}
+    {{- with .repo }}<a class="btn btn--ghost" href="{{ . }}" rel="noopener">GitHub</a>{{ end }}
+    {{- with .releases }}<a class="btn btn--ghost" href="{{ . }}" rel="noopener">Releases</a>{{ end }}
+  </div>
+
+  {{- with .media }}
+  <a class="spotlight__media" href="{{ $.Site.Params.edgewise | default hugo.Data.projects.featured.website }}" rel="noopener">
+    <img src="{{ . }}" alt="{{ hugo.Data.projects.featured.name }} interactive waveform preview" loading="lazy">
+  </a>
+  {{- end }}
+
+  {{- with .highlights }}
+  <ul class="spotlight__points">
+    {{- range . }}
+    <li>{{ . }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</div>
+{{- end }}
