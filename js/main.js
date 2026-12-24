@@ -35,6 +35,57 @@
         isDark ? 'Switch to light theme' : 'Switch to dark theme'
       );
     }
+    syncGiscusTheme(theme);
+  }
+
+  /* ------------------------------------------------------------------------
+     1b. Giscus Comments Loader & Theme Sync
+     ------------------------------------------------------------------------ */
+  const giscusWrap = document.querySelector('.giscus-wrap');
+
+  function getGiscusTheme(theme) {
+    if (!giscusWrap) return theme === 'dark' ? 'dark' : 'light';
+    return theme === 'dark'
+      ? (giscusWrap.dataset.themeDark || 'dark')
+      : (giscusWrap.dataset.themeLight || 'light');
+  }
+
+  function syncGiscusTheme(theme) {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: getGiscusTheme(theme) } } },
+      'https://giscus.app'
+    );
+  }
+
+  if (giscusWrap) {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', giscusWrap.dataset.repo || '');
+    script.setAttribute('data-repo-id', giscusWrap.dataset.repoId || '');
+    script.setAttribute('data-category', giscusWrap.dataset.category || '');
+    script.setAttribute('data-category-id', giscusWrap.dataset.categoryId || '');
+    script.setAttribute('data-mapping', giscusWrap.dataset.mapping || 'pathname');
+    script.setAttribute('data-strict', giscusWrap.dataset.strict || '0');
+    script.setAttribute('data-reactions-enabled', giscusWrap.dataset.reactionsEnabled || '1');
+    script.setAttribute('data-emit-metadata', giscusWrap.dataset.emitMetadata || '0');
+    script.setAttribute('data-input-position', giscusWrap.dataset.inputPosition || 'top');
+    script.setAttribute('data-theme', getGiscusTheme(getActiveTheme()));
+    script.setAttribute('data-lang', giscusWrap.dataset.lang || 'en');
+    script.setAttribute('data-loading', 'lazy');
+    giscusWrap.appendChild(script);
+
+    let syncedOnReady = false;
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://giscus.app' || syncedOnReady) return;
+      if (event.data && typeof event.data === 'object' && 'giscus' in event.data) {
+        syncedOnReady = true;
+        syncGiscusTheme(getActiveTheme());
+      }
+    });
   }
 
   if (themeToggle) {
