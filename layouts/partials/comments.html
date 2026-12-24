@@ -1,0 +1,27 @@
+{{- with .Site.Params.giscus -}}
+  {{- if and .enabled .repo .repoId .category .categoryId -}}
+<section class="comments" id="comments" aria-labelledby="comments-heading">
+  <h2 class="comments__title" id="comments-heading">Comments</h2>
+  <div
+    class="giscus-wrap"
+    data-repo="{{ .repo }}"
+    data-repo-id="{{ .repoId }}"
+    data-category="{{ .category }}"
+    data-category-id="{{ .categoryId }}"
+    data-mapping="{{ .mapping | default "pathname" }}"
+    data-strict="{{ .strict | default "0" }}"
+    data-reactions-enabled="{{ .reactionsEnabled | default "1" }}"
+    data-emit-metadata="{{ .emitMetadata | default "0" }}"
+    data-input-position="{{ .inputPosition | default "top" }}"
+    data-lang="{{ .lang | default "en" }}"
+    data-theme-light="{{ .lightTheme | default "light" }}"
+    data-theme-dark="{{ .darkTheme | default "dark" }}"
+  ></div>
+  <noscript>
+    <p class="comments__noscript">
+      Comments are powered by <a href="https://github.com/{{ .repo }}/discussions" rel="noopener">GitHub Discussions</a> and require JavaScript to load.
+    </p>
+  </noscript>
+</section>
+  {{- end -}}
+{{- end -}}

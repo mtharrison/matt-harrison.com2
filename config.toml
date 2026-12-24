@@ -19,6 +19,25 @@ enableEmoji = true
   edgewise = "https://edgewiselogic.dev/"
   resume = "https://docs.google.com/document/d/1bn7RvqlwSuPQTESZ0_2tVBr0EPw2vc1HhUo6eHf2W08/edit"
 
+  [params.giscus]
+    enabled = true
+    repo = "mtharrison/matt-harrison.com2"
+    repoId = "MDEwOlJlcG9zaXRvcnkxODg1OTczOTI="
+    category = "Announcements"
+    categoryId = "DIC_kwDOCz3EkM4DOOxH"
+    mapping = "pathname"
+    strict = "0"
+    reactionsEnabled = "1"
+    emitMetadata = "0"
+    inputPosition = "top"
+    lang = "en"
+    lightTheme = "light"
+    darkTheme = "dark"
+
+[services]
+  [services.googleAnalytics]
+    id = "G-EB161ZTS8X"
+
 [menu]
   [[menu.main]]
     name = "Writing"

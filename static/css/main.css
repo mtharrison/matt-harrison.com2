@@ -1715,6 +1715,45 @@ a.spotlight__media:hover,
 }
 
 /* ==========================================================================
+   Comments (Giscus)
+   ========================================================================== */
+
+.comments {
+  margin-top: 2.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.comments__title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.3rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.giscus-wrap {
+  min-height: 150px;
+}
+
+.comments__noscript {
+  margin: 0;
+  padding: 0.9rem 1.05rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.comments__noscript a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
    Book Callout
    ========================================================================== */
 

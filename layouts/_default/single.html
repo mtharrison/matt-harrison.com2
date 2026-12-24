@@ -51,6 +51,10 @@
       {{- end }}
     </nav>
     {{- end }}
+
+    {{- if and $isPost (ne .Params.comments false) }}
+    {{ partial "comments.html" . }}
+    {{- end }}
   </article>
 </div>
 {{ end }}
